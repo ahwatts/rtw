@@ -30,6 +30,6 @@ int main(int argc, char **argv) {
     std::println(stderr, "\rDone.                    ");
 
     Vector3 v{0.0, 1.0, 0.0};
-    std::println(stderr, "v = {}", v);
+    std::println(stderr, "v = {0}, or {0:color}", v);
     return 0;
 }
