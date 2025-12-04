@@ -5,18 +5,25 @@
 #include "Ray.h"
 #include "Vector3.h"
 
-bool hit_sphere(const Vector3 &center, double radius, const Ray &r) {
+double hit_sphere(const Vector3 &center, double radius, const Ray &r) {
     Vector3 oc = center - r.origin();
     double a = r.direction().lengthSquared();
-    double b = -2.0 * dot(r.direction(), oc);
+    double h = dot(r.direction(), oc);
     double c = oc.lengthSquared() - radius*radius;
-    double discriminant = b*b - 4*a*c;
-    return discriminant >= 0;
+    double discriminant = h*h - a*c;
+
+    if (discriminant < 0) {
+        return -1.0;
+    } else {
+        return (h - std::sqrt(discriminant)) / a;
+    }
 }
 
 Vector3 ray_color(const Ray &r) {
-    if (hit_sphere(Vector3{0, 0, -1}, 0.5, r)) {
-        return Vector3{1, 0, 0};
+    double t = hit_sphere(Vector3{0, 0, -1}, 0.5, r);
+    if (t > 0.0) {
+        Vector3 normal = (r.at(t) - Vector3{0, 0, -1}).normalized();
+        return 0.5 * Vector3{normal.x + 1, normal.y + 1, normal.z + 1};
     } else {
         Vector3 unit_direction = r.direction().normalized();
         double a = 0.5 * (unit_direction.y + 1.0);
