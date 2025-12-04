@@ -46,36 +46,61 @@ inline double dot(const Vector3 &v1, const Vector3 &v2);
 inline Vector3 cross(const Vector3 &v1, const Vector3 &v2);
 
 template<typename CharType>
-struct std::formatter<Vector3, CharType> : std::formatter<std::string_view, CharType>
+struct std::formatter<Vector3, CharType>
 {
+    bool alt = false;
+    CharType sep = ' ';
     bool color = false;
 
     template<typename ParseContext>
     constexpr auto parse(ParseContext &ctx) {
-        if (std::string_view(ctx).starts_with("color")) {
-            color = true;
-            ctx.advance_to(ctx.begin() + 5);
+        auto c = ctx.begin();
+
+        if (*c == CharType('#')) {
+            alt = true;
+            ++c;
         }
-        return this->std::formatter<std::string_view, CharType>::parse(ctx);
+
+        if (*c == CharType{'c'}) {
+            color = true;
+            ++c;
+        }
+
+        if (c != ctx.end() && *c != CharType{'}'}) {
+            sep = *c;
+            ++c;
+        }
+
+        return c;
     }
 
     template<typename FormatContext>
     auto format(const Vector3 &v, FormatContext &ctx) const {
-        if (color) {
-            return std::formatter<std::string_view, CharType>::format(
-                std::format(
+        if (alt) {
+            if (color) {
+                return std::format_to(
+                    ctx.out(),
                     "[{}, {}, {}]",
                     static_cast<int>(255.999 * v.r),
                     static_cast<int>(255.999 * v.g),
                     static_cast<int>(255.999 * v.b)
-                ),
-                ctx
-            );
+                );
+            } else {
+                return std::format_to(ctx.out(), "[{}, {}, {}]", v.x, v.y, v.z);
+            }
         } else {
-            return std::formatter<std::string_view, CharType>::format(
-                std::format("[{}, {}, {}]", v.e[0], v.e[1], v.e[2]),
-                ctx
-            );
+            if (color) {
+                return std::format_to(
+                    ctx.out(),
+                    "{1}{0}{2}{0}{3}",
+                    sep,
+                    static_cast<int>(255.999 * v.r),
+                    static_cast<int>(255.999 * v.g),
+                    static_cast<int>(255.999 * v.b)
+                );
+            } else {
+                return std::format_to(ctx.out(), "{1}{0}{2}{0}{3}", sep, v.x, v.y, v.z);
+            }
         }
     }
 };
