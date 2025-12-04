@@ -46,23 +46,23 @@ double Vector3::lengthSquared() const {
     return dot(*this);
 }
 
-inline double Vector3::dot(const Vector3 &v) const {
+double Vector3::dot(const Vector3 &v) const {
     return ::dot(*this, v);
 }
 
-inline Vector3 Vector3::cross(const Vector3 &v) const {
+Vector3 Vector3::cross(const Vector3 &v) const {
     return ::cross(*this, v);
 }
 
-inline Vector3& Vector3::normalize() {
+Vector3& Vector3::normalize() {
     return *this /= length();
 }
 
-inline Vector3 Vector3::normalized() const {
+Vector3 Vector3::normalized() const {
     return *this / length();
 }
 
-inline Vector3 operator+(const Vector3 &v1, const Vector3 &v2) {
+Vector3 operator+(const Vector3 &v1, const Vector3 &v2) {
     return Vector3{
         v1.x + v2.x,
         v1.y + v2.y,
@@ -70,7 +70,7 @@ inline Vector3 operator+(const Vector3 &v1, const Vector3 &v2) {
     };
 }
 
-inline Vector3 operator-(const Vector3 &v1, const Vector3 &v2) {
+Vector3 operator-(const Vector3 &v1, const Vector3 &v2) {
     return Vector3{
         v1.x - v2.x,
         v1.y - v2.y,
@@ -78,7 +78,7 @@ inline Vector3 operator-(const Vector3 &v1, const Vector3 &v2) {
     };
 }
 
-inline Vector3 operator*(const Vector3 &v1, const Vector3 &v2) {
+Vector3 operator*(const Vector3 &v1, const Vector3 &v2) {
     return Vector3{
         v1.x * v2.x,
         v1.y * v2.y,
@@ -86,7 +86,7 @@ inline Vector3 operator*(const Vector3 &v1, const Vector3 &v2) {
     };
 }
 
-inline Vector3 operator*(const Vector3 &v, double d) {
+Vector3 operator*(const Vector3 &v, double d) {
     return Vector3{
         v.x * d,
         v.y * d,
@@ -94,11 +94,11 @@ inline Vector3 operator*(const Vector3 &v, double d) {
     };
 }
 
-inline Vector3 operator*(double d, const Vector3 &v) {
+Vector3 operator*(double d, const Vector3 &v) {
     return v * d;
 }
 
-inline Vector3 operator/(const Vector3 &v, double d) {
+Vector3 operator/(const Vector3 &v, double d) {
     return Vector3{
         v.x / d,
         v.y / d,
@@ -106,11 +106,11 @@ inline Vector3 operator/(const Vector3 &v, double d) {
     };
 }
 
-inline double dot(const Vector3 &v1, const Vector3 &v2) {
+double dot(const Vector3 &v1, const Vector3 &v2) {
     return v1.x*v2.x + v1.y*v2.y + v1.z*v2.z;
 }
 
-inline Vector3 cross(const Vector3 &v1, const Vector3 &v2) {
+Vector3 cross(const Vector3 &v1, const Vector3 &v2) {
     return Vector3{
         v1.y*v2.z - v1.z*v2.y,
         v1.z*v2.x - v1.x*v2.z,

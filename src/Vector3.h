@@ -19,10 +19,10 @@ public:
     double length() const;
     double lengthSquared() const;
 
-    inline double dot(const Vector3 &v) const;
-    inline Vector3 cross(const Vector3 &v) const;
-    inline Vector3& normalize();
-    inline Vector3 normalized() const;
+    double dot(const Vector3 &v) const;
+    Vector3 cross(const Vector3 &v) const;
+    Vector3& normalize();
+    Vector3 normalized() const;
 
     union {
         double e[3];
@@ -35,15 +35,15 @@ public:
     };
 };
 
-inline Vector3 operator+(const Vector3 &v1, const Vector3 &v2);
-inline Vector3 operator-(const Vector3 &v1, const Vector3 &v2);
-inline Vector3 operator*(const Vector3 &v1, const Vector3 &v2);
-inline Vector3 operator*(const Vector3 &v, double d);
-inline Vector3 operator*(double d, const Vector3 &v);
-inline Vector3 operator/(const Vector3 &v, double d);
+Vector3 operator+(const Vector3 &v1, const Vector3 &v2);
+Vector3 operator-(const Vector3 &v1, const Vector3 &v2);
+Vector3 operator*(const Vector3 &v1, const Vector3 &v2);
+Vector3 operator*(const Vector3 &v, double d);
+Vector3 operator*(double d, const Vector3 &v);
+Vector3 operator/(const Vector3 &v, double d);
 
-inline double dot(const Vector3 &v1, const Vector3 &v2);
-inline Vector3 cross(const Vector3 &v1, const Vector3 &v2);
+double dot(const Vector3 &v1, const Vector3 &v2);
+Vector3 cross(const Vector3 &v1, const Vector3 &v2);
 
 template<typename CharType>
 struct std::formatter<Vector3, CharType>
