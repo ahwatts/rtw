@@ -24,5 +24,8 @@ int main(int argc, char **argv) {
     }
 
     std::println(stderr, "\rDone.                    ");
+
+    Vector3 v{0, 1, 0.5};
+    std::println(stderr, "{0}\n{0:?}\n{0:c}\n{0:c?}\n{0:,}\n{0:c,}", v);
     return 0;
 }

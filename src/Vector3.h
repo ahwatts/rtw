@@ -48,21 +48,21 @@ inline Vector3 cross(const Vector3 &v1, const Vector3 &v2);
 template<typename CharType>
 struct std::formatter<Vector3, CharType>
 {
-    bool alt = false;
-    CharType sep = ' ';
     bool color = false;
+    bool brackets = false;
+    CharType sep = ' ';
 
     template<typename ParseContext>
     constexpr auto parse(ParseContext &ctx) {
         auto c = ctx.begin();
 
-        if (*c == CharType('#')) {
-            alt = true;
+        if (*c == CharType{'c'}) {
+            color = true;
             ++c;
         }
 
-        if (*c == CharType{'c'}) {
-            color = true;
+        if (*c == CharType('?')) {
+            brackets = true;
             ++c;
         }
 
@@ -76,7 +76,7 @@ struct std::formatter<Vector3, CharType>
 
     template<typename FormatContext>
     auto format(const Vector3 &v, FormatContext &ctx) const {
-        if (alt) {
+        if (brackets) {
             if (color) {
                 return std::format_to(
                     ctx.out(),
