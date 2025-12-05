@@ -3,6 +3,7 @@
 
 #include <format>
 
+#include "Common.h"
 #include "Interval.h"
 
 class Vector3 {
@@ -88,9 +89,9 @@ struct std::formatter<Vector3, CharType>
                 return std::format_to(
                     ctx.out(),
                     "[{}, {}, {}]",
-                    static_cast<int>(256 * intensity.clamp(v.r)),
-                    static_cast<int>(256 * intensity.clamp(v.g)),
-                    static_cast<int>(256 * intensity.clamp(v.b))
+                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.r))),
+                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.g))),
+                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.b)))
                 );
             } else {
                 return std::format_to(ctx.out(), "[{}, {}, {}]", v.x, v.y, v.z);
@@ -101,9 +102,9 @@ struct std::formatter<Vector3, CharType>
                     ctx.out(),
                     "{1}{0}{2}{0}{3}",
                     sep,
-                    static_cast<int>(256 * intensity.clamp(v.r)),
-                    static_cast<int>(256 * intensity.clamp(v.g)),
-                    static_cast<int>(256 * intensity.clamp(v.b))
+                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.r))),
+                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.g))),
+                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.b)))
                 );
             } else {
                 return std::format_to(ctx.out(), "{1}{0}{2}{0}{3}", sep, v.x, v.y, v.z);

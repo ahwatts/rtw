@@ -102,7 +102,8 @@ Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
 
     HitRecord rec;
     if (world.hit(r, Interval{0.001, RTW_INFINITY}, rec)) {
-        Vector3 dir = Vector3::randomOnHemisphere(rec.normal);
+        Vector3 dir = rec.normal + Vector3::randomUnit();
+        // Vector3::randomOnHemisphere(rec.normal);
         return 0.5*rayColor(Ray{rec.p, dir}, depth - 1, world);
     } else {
         Vector3 unit_direction = r.direction().normalized();

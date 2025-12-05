@@ -1,5 +1,6 @@
 #include "Common.h"
 
+#include <cmath>
 #include <limits>
 #include <random>
 
@@ -13,4 +14,12 @@ double randomDouble() {
 
 double randomDouble(double min, double max) {
     return min + (max - min)*randomDouble();
+}
+
+double linearToGamma(double linear) {
+    if (linear > 0) {
+        return std::sqrt(linear);
+    } else {
+        return 0;
+    }
 }
