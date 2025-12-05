@@ -6,7 +6,7 @@
 #include "Vector3.h"
 
 int main(int argc, char **argv) {
-    Camera camera{16.0 / 9.0, 1000};
+    Camera camera{16.0 / 9.0, 1000, 20};
 
     HittableList world{};
     world.add(std::make_shared<Sphere>(Vector3{0, 0, -1}, 0.5));

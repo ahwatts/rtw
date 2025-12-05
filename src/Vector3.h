@@ -3,6 +3,8 @@
 
 #include <format>
 
+#include "Interval.h"
+
 class Vector3 {
 public:
     Vector3();
@@ -11,6 +13,7 @@ public:
     double operator[](int i) const;
     double& operator[](int i);
     Vector3 operator-() const;
+    Vector3& operator+=(const Vector3 &v);
     Vector3& operator*=(double t);
     Vector3& operator/=(double t);
 
@@ -74,14 +77,15 @@ struct std::formatter<Vector3, CharType>
 
     template<typename FormatContext>
     auto format(const Vector3 &v, FormatContext &ctx) const {
+        static Interval intensity{0.0, 0.999};
         if (brackets) {
             if (color) {
                 return std::format_to(
                     ctx.out(),
                     "[{}, {}, {}]",
-                    static_cast<int>(255.999 * v.r),
-                    static_cast<int>(255.999 * v.g),
-                    static_cast<int>(255.999 * v.b)
+                    static_cast<int>(256 * intensity.clamp(v.r)),
+                    static_cast<int>(256 * intensity.clamp(v.g)),
+                    static_cast<int>(256 * intensity.clamp(v.b))
                 );
             } else {
                 return std::format_to(ctx.out(), "[{}, {}, {}]", v.x, v.y, v.z);
@@ -92,9 +96,9 @@ struct std::formatter<Vector3, CharType>
                     ctx.out(),
                     "{1}{0}{2}{0}{3}",
                     sep,
-                    static_cast<int>(255.999 * v.r),
-                    static_cast<int>(255.999 * v.g),
-                    static_cast<int>(255.999 * v.b)
+                    static_cast<int>(256 * intensity.clamp(v.r)),
+                    static_cast<int>(256 * intensity.clamp(v.g)),
+                    static_cast<int>(256 * intensity.clamp(v.b))
                 );
             } else {
                 return std::format_to(ctx.out(), "{1}{0}{2}{0}{3}", sep, v.x, v.y, v.z);

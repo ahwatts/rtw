@@ -1,8 +1,9 @@
 #ifndef _RTW_COMMON_H_
 #define _RTW_COMMON_H_
 
-#include <limits>
+extern const double RTW_INFINITY;
 
-const double RTW_INFINITY = std::numeric_limits<double>::infinity();
+double randomDouble();
+double randomDouble(double min, double max);
 
 #endif

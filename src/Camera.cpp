@@ -7,10 +7,14 @@
 #include "Hittable.h"
 #include "Ray.h"
 
+Vector3 sampleSquare();
+
 Camera::Camera()
 : m_aspect_ratio{1.0},
   m_image_width{100},
   m_image_height{100},
+  m_samples_per_pixel{1},
+  m_pixel_samples_scale{1.0},
   m_center{},
   m_pixel_origin{},
   m_pixel_delta_u{},
@@ -19,9 +23,11 @@ Camera::Camera()
     initialize();
 }
 
-Camera::Camera(double aspect_ratio, int image_width)
+Camera::Camera(double aspect_ratio, int image_width, int samples_per_pixel)
 : m_aspect_ratio{aspect_ratio},
   m_image_width{image_width},
+  m_samples_per_pixel{samples_per_pixel},
+  m_pixel_samples_scale{1.0 / samples_per_pixel},
   m_image_height{0},
   m_center{},
   m_pixel_origin{},
@@ -38,13 +44,13 @@ void Camera::render(const Hittable &world) {
         std::print(stderr, "\rScanlines remaining: {} ", m_image_height - j);
         std::fflush(stderr);
         for (int i = 0; i < m_image_width; ++i) {
-            Vector3 pixel_center = m_pixel_origin + (i * m_pixel_delta_u) + (j * m_pixel_delta_v);
-            Vector3 ray_direction = pixel_center - m_center;
-            Ray r{m_center, ray_direction};
-
-            Vector3 pixel_color = rayColor(r, world);
-
-            std::print("{:c} ", pixel_color);
+            Vector3 pixel_color{0, 0, 0};
+            for (int sample = 0; sample < m_samples_per_pixel; ++sample) {
+                Ray r = getRay(i, j);
+                Vector3 ray_color = rayColor(r, world);
+                pixel_color += ray_color;
+            }
+            std::print("{:c} ", m_pixel_samples_scale * pixel_color);
         }
         std::print("\n");
     }
@@ -71,6 +77,20 @@ void Camera::initialize() {
     // The location of the upper left pixel.
     Vector3 viewport_upper_left = m_center - Vector3{0, 0, focal_length} - (viewport_u / 2) - (viewport_v / 2);
     m_pixel_origin = viewport_upper_left + 0.5*(m_pixel_delta_u + m_pixel_delta_v);
+}
+
+Vector3 sampleSquare() {
+    return Vector3{randomDouble() - 0.5, randomDouble() - 0.5, 0};
+}
+
+Ray Camera::getRay(int i, int j) const {
+    // Construct a camera ray originating from the (camera) origin an directed 
+    // at at a randomly sampled point around the pixel (i, j).
+    Vector3 offset = sampleSquare();
+    Vector3 pixel_sample = m_pixel_origin
+                        + ((i + offset.x) * m_pixel_delta_u)
+                        + ((j + offset.y) * m_pixel_delta_v);
+    return Ray{m_center, pixel_sample - m_center};
 }
 
 Vector3 Camera::rayColor(const Ray &r, const Hittable &world) const {

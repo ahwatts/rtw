@@ -9,17 +9,20 @@ class Ray;
 class Camera {
 public:
     Camera();
-    Camera(double aspect_ratio, int image_width);
+    Camera(double aspect_ratio, int image_width, int samples_per_pixel);
 
     void render(const Hittable &world);
 
 private:
     void initialize();
+    Ray getRay(int i, int j) const;
     Vector3 rayColor(const Ray &r, const Hittable &world) const;
 
     // Image info.
     double m_aspect_ratio;
     int m_image_width, m_image_height;
+    int m_samples_per_pixel;
+    double m_pixel_samples_scale;
 
     // Camera location.
     Vector3 m_center;
