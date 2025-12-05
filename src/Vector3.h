@@ -2,8 +2,6 @@
 #define _RTW_VEC3_H_
 
 #include <format>
-#include <string>
-#include <print>
 
 class Vector3 {
 public:

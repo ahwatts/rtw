@@ -1,6 +1,9 @@
-cmake_minimum_required(VERSION 4.2.0)
+cmake_minimum_required(VERSION 4.1.0)
 project(rtw)
 add_executable(rtw
+    src/Hittable.cpp
+    src/HittableList.cpp
+    src/Sphere.cpp
     src/Ray.cpp
     src/Vector3.cpp
     src/rtw.cpp)
