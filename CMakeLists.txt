@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 4.1.0)
 project(rtw)
 add_executable(rtw
+    src/Camera.cpp
     src/Hittable.cpp
     src/HittableList.cpp
     src/Interval.cpp
