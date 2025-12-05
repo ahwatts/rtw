@@ -14,6 +14,7 @@ Camera::Camera()
   m_image_width{100},
   m_image_height{100},
   m_samples_per_pixel{1},
+  m_max_depth{1},
   m_pixel_samples_scale{1.0},
   m_center{},
   m_pixel_origin{},
@@ -23,10 +24,11 @@ Camera::Camera()
     initialize();
 }
 
-Camera::Camera(double aspect_ratio, int image_width, int samples_per_pixel)
+Camera::Camera(double aspect_ratio, int image_width, int samples_per_pixel, int max_depth)
 : m_aspect_ratio{aspect_ratio},
   m_image_width{image_width},
   m_samples_per_pixel{samples_per_pixel},
+  m_max_depth{max_depth},
   m_pixel_samples_scale{1.0 / samples_per_pixel},
   m_image_height{0},
   m_center{},
@@ -47,7 +49,7 @@ void Camera::render(const Hittable &world) {
             Vector3 pixel_color{0, 0, 0};
             for (int sample = 0; sample < m_samples_per_pixel; ++sample) {
                 Ray r = getRay(i, j);
-                Vector3 ray_color = rayColor(r, world);
+                Vector3 ray_color = rayColor(r, m_max_depth, world);
                 pixel_color += ray_color;
             }
             std::print("{:c} ", m_pixel_samples_scale * pixel_color);
@@ -84,7 +86,7 @@ Vector3 sampleSquare() {
 }
 
 Ray Camera::getRay(int i, int j) const {
-    // Construct a camera ray originating from the (camera) origin an directed 
+    // Construct a camera ray originating from the (camera) origin an directed
     // at at a randomly sampled point around the pixel (i, j).
     Vector3 offset = sampleSquare();
     Vector3 pixel_sample = m_pixel_origin
@@ -93,10 +95,15 @@ Ray Camera::getRay(int i, int j) const {
     return Ray{m_center, pixel_sample - m_center};
 }
 
-Vector3 Camera::rayColor(const Ray &r, const Hittable &world) const {
+Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
+    if (depth <= 0) {
+        return Vector3{0, 0, 0};
+    }
+
     HitRecord rec;
-    if (world.hit(r, Interval{0, RTW_INFINITY}, rec)) {
-        return 0.5*(rec.normal + Vector3{1, 1, 1});
+    if (world.hit(r, Interval{0.001, RTW_INFINITY}, rec)) {
+        Vector3 dir = Vector3::randomOnHemisphere(rec.normal);
+        return 0.5*rayColor(Ray{rec.p, dir}, depth - 1, world);
     } else {
         Vector3 unit_direction = r.direction().normalized();
         double a = 0.5 * (unit_direction.y + 1.0);

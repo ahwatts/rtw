@@ -2,6 +2,8 @@
 
 #include <cmath>
 
+#include "Common.h"
+
 Vector3::Vector3()
 : e{0.0, 0.0, 0.0}
 {}
@@ -66,6 +68,40 @@ Vector3& Vector3::normalize() {
 
 Vector3 Vector3::normalized() const {
     return *this / length();
+}
+
+Vector3 Vector3::random() {
+    return Vector3{randomDouble(), randomDouble(), randomDouble()};
+}
+
+Vector3 Vector3::random(double min, double max) {
+    return Vector3{randomDouble(min, max), randomDouble(min, max), randomDouble(min, max)};
+}
+
+Vector3 Vector3::randomUnit() {
+    while (true) {
+        // In the unit cube from all -1's to all +1's.
+        Vector3 p = Vector3::random(-1, 1);
+
+        // Reject anything not inside the unit sphere, so we don't favor the
+        // directions that point towards the corners. Also rule out the area
+        // near the center of the sphere, as it will yield a bogus result with a
+        // magnitude near 0.
+        double m2 = p.lengthSquared();
+        if (m2 <= 1 && m2 >= 1e-160) {
+            // Normalize the result.
+            return p.normalized();
+        }
+    }
+}
+
+Vector3 Vector3::randomOnHemisphere(const Vector3 &normal) {
+    Vector3 p = Vector3::randomUnit();
+    if (p.dot(normal) > 0.0) {
+        return p;
+    } else {
+        return -p;
+    }
 }
 
 Vector3 operator+(const Vector3 &v1, const Vector3 &v2) {
