@@ -22,7 +22,7 @@ Vector3 ray_color(const Ray &r, const Hittable &world) {
     }
 }
 
-int main(int argc, char **argv) {\
+int main(int argc, char **argv) {
     // Image info
     double aspect_ratio = 16.0 / 9.0;
     int image_width = 1000;
