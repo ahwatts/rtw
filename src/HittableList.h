@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Hittable.h"
+#include "Interval.h"
 
 class Ray;
 
@@ -15,7 +16,7 @@ public:
 
     void clear();
     void add(std::shared_ptr<Hittable> object);
-    bool hit(const Ray &r, double ray_tmin, double ray_tmax, HitRecord &rec) const override;
+    bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
 
     std::vector<std::shared_ptr<Hittable>> objects;
 };

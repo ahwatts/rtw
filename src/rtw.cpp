@@ -4,17 +4,17 @@
 #include <memory>
 #include <print>
 
+#include "Common.h"
 #include "Hittable.h"
 #include "HittableList.h"
+#include "Interval.h"
 #include "Ray.h"
 #include "Sphere.h"
 #include "Vector3.h"
 
-const double infinity = std::numeric_limits<double>::infinity();
-
 Vector3 ray_color(const Ray &r, const Hittable &world) {
     HitRecord rec;
-    if (world.hit(r, 0, infinity, rec)) {
+    if (world.hit(r, Interval{0, RTW_INFINITY}, rec)) {
         return 0.5*(rec.normal + Vector3{1, 1, 1});
     } else {
         Vector3 unit_direction = r.direction().normalized();

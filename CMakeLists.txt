@@ -3,6 +3,7 @@ project(rtw)
 add_executable(rtw
     src/Hittable.cpp
     src/HittableList.cpp
+    src/Interval.cpp
     src/Sphere.cpp
     src/Ray.cpp
     src/Vector3.cpp

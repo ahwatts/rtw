@@ -1,6 +1,7 @@
 #ifndef _RTW_HITTABLE_H_
 #define _RTW_HITTABLE_H_
 
+#include "Interval.h"
 #include "Vector3.h"
 
 class Ray;
@@ -18,7 +19,7 @@ public:
 class Hittable {
 public:
     virtual ~Hittable() = default;
-    virtual bool hit(const Ray &r, double ray_tmin, double ray_tmax, HitRecord &rec) const = 0;
+    virtual bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const = 0;
 };
 
 #endif
