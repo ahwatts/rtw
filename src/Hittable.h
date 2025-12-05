@@ -1,8 +1,9 @@
 #ifndef _RTW_HITTABLE_H_
 #define _RTW_HITTABLE_H_
 
-#include "Ray.h"
 #include "Vector3.h"
+
+class Ray;
 
 class HitRecord {
 public:

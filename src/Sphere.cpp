@@ -1,8 +1,7 @@
+#include "Sphere.h"
+
 #include <cmath>
 
-#include "Sphere.h"
-#include "Vector3.h"
-#include "Hittable.h"
 #include "Ray.h"
 
 Sphere::Sphere(const Vector3 &center, double radius)

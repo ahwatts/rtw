@@ -5,7 +5,8 @@
 #include <vector>
 
 #include "Hittable.h"
-#include "Ray.h"
+
+class Ray;
 
 class HittableList : public Hittable {
 public:

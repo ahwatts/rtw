@@ -1,7 +1,8 @@
+#include <cmath>
 #include <cstdio>
 #include <limits>
-#include <print>
 #include <memory>
+#include <print>
 
 #include "Hittable.h"
 #include "HittableList.h"

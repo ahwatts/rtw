@@ -1,9 +1,4 @@
-#include <memory>
-#include <vector>
-
-#include "Hittable.h"
 #include "HittableList.h"
-#include "Ray.h"
 
 HittableList::HittableList()
 : objects{}

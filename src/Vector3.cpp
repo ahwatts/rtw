@@ -1,6 +1,6 @@
-#include <cmath>
-
 #include "Vector3.h"
+
+#include <cmath>
 
 Vector3::Vector3()
 : e{0.0, 0.0, 0.0}
