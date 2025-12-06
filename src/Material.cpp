@@ -24,13 +24,15 @@ bool Lambertian::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuati
     return true;
 }
 
-Metal::Metal(const Vector3 &albedo)
-: m_albedo{albedo}
+Metal::Metal(const Vector3 &albedo, double fuzz)
+: m_albedo{albedo},
+  m_fuzz{fuzz < 1 ? fuzz : 1}
 {}
 
 bool Metal::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const {
-    Vector3 scatter_dir = in.direction().reflect(rec.normal);
-    scattered = Ray{rec.p, scatter_dir};
+    Vector3 reflected = in.direction().reflect(rec.normal);
+    reflected = reflected.normalized() + (m_fuzz * Vector3::randomUnit());
+    scattered = Ray{rec.p, reflected};
     attenuation = m_albedo;
-    return true;
+    return reflected.dot(rec.normal) > 0;
 }

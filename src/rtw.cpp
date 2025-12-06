@@ -10,8 +10,8 @@ int main(int argc, char **argv) {
     HittableList world{};
     std::shared_ptr<Material> material_ground = std::make_shared<Lambertian>(Vector3{0.8, 0.8, 0.0});
     std::shared_ptr<Material> material_center = std::make_shared<Lambertian>(Vector3{0.1, 0.2, 0.5});
-    std::shared_ptr<Material> material_left = std::make_shared<Metal>(Vector3{0.8, 0.8, 0.8});
-    std::shared_ptr<Material> material_right = std::make_shared<Metal>(Vector3{0.8, 0.6, 0.2});
+    std::shared_ptr<Material> material_left =   std::make_shared<Metal>(Vector3{0.8, 0.8, 0.8}, 0.3);
+    std::shared_ptr<Material> material_right =  std::make_shared<Metal>(Vector3{0.8, 0.6, 0.2}, 1.0);
     world.add(std::make_shared<Sphere>(Vector3{ 0, -100.5, -1.0}, 100, material_ground));
     world.add(std::make_shared<Sphere>(Vector3{ 0,    0,   -1.3},   0.5, material_center));
     world.add(std::make_shared<Sphere>(Vector3{-1.0,  0,   -1.0},   0.5, material_left));

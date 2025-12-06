@@ -22,10 +22,11 @@ private:
 
 class Metal : public Material {
 public:
-    Metal(const Vector3 &albedo);
+    Metal(const Vector3 &albedo, double fuzz);
     bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const override;
 private:
     Vector3 m_albedo;
+    double m_fuzz;
 };
 
 #endif
