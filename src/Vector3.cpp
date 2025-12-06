@@ -62,12 +62,22 @@ Vector3 Vector3::cross(const Vector3 &v) const {
     return ::cross(*this, v);
 }
 
+Vector3 Vector3::reflect(const Vector3 &normal) const
+{
+    return *this - 2.0*this->dot(normal)*normal;
+}
+
 Vector3& Vector3::normalize() {
     return *this /= length();
 }
 
 Vector3 Vector3::normalized() const {
     return *this / length();
+}
+
+bool Vector3::nearZero() const {
+    static double min = 1e-8;
+    return (std::fabs(x) < min && std::fabs(y) < min && std::fabs(z) < min);
 }
 
 Vector3 Vector3::random() {

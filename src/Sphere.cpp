@@ -4,9 +4,10 @@
 
 #include "Ray.h"
 
-Sphere::Sphere(const Vector3 &center, double radius)
+Sphere::Sphere(const Vector3 &center, double radius, std::shared_ptr<Material> mat)
 : m_center{center},
-  m_radius{std::fmax(radius, 0.0)}
+  m_radius{std::fmax(radius, 0.0)},
+  m_mat{mat}
 {}
 
 bool Sphere::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
@@ -34,5 +35,6 @@ bool Sphere::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
     rec.t = root;
     rec.p = r.at(rec.t);
     rec.set_face_normal(r, (rec.p - m_center) / m_radius);
+    rec.mat = m_mat;
     return true;
 }

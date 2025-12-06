@@ -23,8 +23,10 @@ public:
 
     double dot(const Vector3 &v) const;
     Vector3 cross(const Vector3 &v) const;
+    Vector3 reflect(const Vector3 &normal) const;
     Vector3& normalize();
     Vector3 normalized() const;
+    bool nearZero() const;
 
     static Vector3 random();
     static Vector3 random(double min, double max);

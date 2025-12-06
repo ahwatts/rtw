@@ -1,15 +1,19 @@
 #ifndef _RTW_HITTABLE_H_
 #define _RTW_HITTABLE_H_
 
+#include <memory>
+
 #include "Interval.h"
 #include "Vector3.h"
 
+class Material;
 class Ray;
 
 class HitRecord {
 public:
     Vector3 p;
     Vector3 normal;
+    std::shared_ptr<Material> mat;
     double t;
     bool front_face;
 

@@ -6,6 +6,7 @@ add_executable(rtw
     src/Hittable.cpp
     src/HittableList.cpp
     src/Interval.cpp
+    src/Material.cpp
     src/Sphere.cpp
     src/Ray.cpp
     src/Vector3.cpp

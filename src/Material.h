@@ -1,0 +1,31 @@
+#ifndef _RTW_MATERIAL_H_
+#define _RTW_MATERIAL_H_
+
+#include "Vector3.h"
+
+class HitRecord;
+class Ray;
+
+class Material {
+public:
+    virtual ~Material() = default;
+    virtual bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const;
+};
+
+class Lambertian : public Material {
+public:
+    Lambertian(const Vector3 &albedo);
+    bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const override;
+private:
+    Vector3 m_albedo;
+};
+
+class Metal : public Material {
+public:
+    Metal(const Vector3 &albedo);
+    bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const override;
+private:
+    Vector3 m_albedo;
+};
+
+#endif

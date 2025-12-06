@@ -5,6 +5,7 @@
 
 #include "Common.h"
 #include "Hittable.h"
+#include "Material.h"
 #include "Ray.h"
 
 Vector3 sampleSquare();
@@ -102,9 +103,12 @@ Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
 
     HitRecord rec;
     if (world.hit(r, Interval{0.001, RTW_INFINITY}, rec)) {
-        Vector3 dir = rec.normal + Vector3::randomUnit();
-        // Vector3::randomOnHemisphere(rec.normal);
-        return 0.5*rayColor(Ray{rec.p, dir}, depth - 1, world);
+        Ray scattered;
+        Vector3 attenuation;
+        if (rec.mat->scatter(r, rec, attenuation, scattered)) {
+            return attenuation * rayColor(scattered, depth - 1, world);
+        }
+        return Vector3{0, 0, 0};
     } else {
         Vector3 unit_direction = r.direction().normalized();
         double a = 0.5 * (unit_direction.y + 1.0);
