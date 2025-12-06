@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
     world.add(std::make_shared<Sphere>(Vector3{-1.0,  0,   -1.0},   0.5, material_left));
     world.add(std::make_shared<Sphere>(Vector3{ 1.0,  0,   -1.0},   0.5, material_right));
 
-    Camera camera{16.0 / 9.0, 1500, 10, 100};
+    Camera camera{16.0 / 9.0, 1500, 200, 10};
     camera.render(world);
 
     return 0;
