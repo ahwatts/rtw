@@ -29,4 +29,12 @@ private:
     double m_fuzz;
 };
 
+class Dielectric : public Material {
+public:
+    Dielectric(double eta);
+    bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const override;
+private:
+    double m_eta;
+};
+
 #endif

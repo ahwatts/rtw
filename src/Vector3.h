@@ -24,6 +24,7 @@ public:
     double dot(const Vector3 &v) const;
     Vector3 cross(const Vector3 &v) const;
     Vector3 reflect(const Vector3 &normal) const;
+    Vector3 refract(const Vector3 &normal, double eta) const;
     Vector3& normalize();
     Vector3 normalized() const;
     bool nearZero() const;

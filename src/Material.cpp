@@ -36,3 +36,16 @@ bool Metal::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, R
     attenuation = m_albedo;
     return reflected.dot(rec.normal) > 0;
 }
+
+Dielectric::Dielectric(double eta)
+: m_eta{eta}
+{}
+
+bool Dielectric::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const {
+    double eta = rec.front_face ? (1.0 / m_eta) : m_eta;
+    Vector3 unitIn = in.direction().normalized();
+    Vector3 refracted = unitIn.refract(rec.normal, eta);
+    attenuation = Vector3{1.0, 1.0, 1.0};
+    scattered = Ray{rec.p, refracted};
+    return true;
+}

@@ -67,6 +67,14 @@ Vector3 Vector3::reflect(const Vector3 &normal) const
     return *this - 2.0*this->dot(normal)*normal;
 }
 
+Vector3 Vector3::refract(const Vector3 &normal, double eta) const {
+    Vector3 normThis = normalized();
+    double cosTheta = -normThis.dot(normal);
+    Vector3 perp = eta*(normThis + cosTheta*normal);
+    Vector3 para = normal * -std::sqrt(std::fabs(1.0 - perp.lengthSquared()));
+    return perp + para;
+}
+
 Vector3& Vector3::normalize() {
     return *this /= length();
 }

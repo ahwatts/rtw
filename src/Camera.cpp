@@ -107,8 +107,9 @@ Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
         Vector3 attenuation;
         if (rec.mat->scatter(r, rec, attenuation, scattered)) {
             return attenuation * rayColor(scattered, depth - 1, world);
+        } else {
+            return Vector3{0, 0, 0};
         }
-        return Vector3{0, 0, 0};
     } else {
         Vector3 unit_direction = r.direction().normalized();
         double a = 0.5 * (unit_direction.y + 1.0);
