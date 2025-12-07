@@ -35,6 +35,8 @@ public:
     bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const override;
 private:
     double m_eta;
+
+    static double reflectance(double cosine, double eta);
 };
 
 #endif

@@ -1,5 +1,7 @@
 #include "Material.h"
 
+#include <cmath>
+
 #include "Hittable.h"
 #include "Ray.h"
 
@@ -44,8 +46,27 @@ Dielectric::Dielectric(double eta)
 bool Dielectric::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const {
     double eta = rec.front_face ? (1.0 / m_eta) : m_eta;
     Vector3 unitIn = in.direction().normalized();
-    Vector3 refracted = unitIn.refract(rec.normal, eta);
+    
+    double cosTheta = std::fmin(dot(-unitIn, rec.normal), 1.0);
+    double sinTheta = std::sqrt(1.0 - cosTheta*cosTheta);
+
+    Vector3 scatterDir;
+    if (eta*sinTheta > 1.0 || reflectance(cosTheta, eta) > randomDouble()) {
+        // Total internal reflection.
+        scatterDir = unitIn.reflect(rec.normal);
+    } else {
+        // Refraction.
+        scatterDir = unitIn.refract(rec.normal, eta);
+    }
+    
     attenuation = Vector3{1.0, 1.0, 1.0};
-    scattered = Ray{rec.p, refracted};
+    scattered = Ray{rec.p, scatterDir};
     return true;
+}
+
+double Dielectric::reflectance(double cosine, double eta) {
+    // Shick's approximation.
+    double r0 = (1.0 - eta) / (1.0 + eta);
+    r0 = r0*r0;
+    return r0 + (1-r0)*std::pow(1 - cosine, 5);
 }
