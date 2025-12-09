@@ -11,46 +11,35 @@
 Vector3 sampleSquare();
 
 Camera::Camera()
-: m_aspect_ratio{1.0},
-  m_image_width{100},
+: aspect_ratio{1.0},
+  image_width{100},
+  samples_per_pixel{1},
+  max_depth{1},
+  look_from{0, 0, 0},
+  look_at{0, 0, -1},
+  up{0, 1, 0},
   m_image_height{100},
-  m_samples_per_pixel{1},
-  m_max_depth{1},
   m_pixel_samples_scale{1.0},
-  m_center{},
   m_pixel_origin{},
   m_pixel_delta_u{},
-  m_pixel_delta_v{}
-{
-    initialize();
-}
-
-Camera::Camera(double aspect_ratio, int image_width, int samples_per_pixel, int max_depth)
-: m_aspect_ratio{aspect_ratio},
-  m_image_width{image_width},
-  m_samples_per_pixel{samples_per_pixel},
-  m_max_depth{max_depth},
-  m_pixel_samples_scale{1.0 / samples_per_pixel},
-  m_image_height{0},
-  m_center{},
-  m_pixel_origin{},
-  m_pixel_delta_u{},
-  m_pixel_delta_v{}
-{
-    initialize();
-}
+  m_pixel_delta_v{},
+  m_u{1, 0, 0},
+  m_v{0, 1, 0},
+  m_w{0, 0, 1}
+{}
 
 void Camera::render(const Hittable &world) {
-    std::print("P3\n{} {}\n255\n", m_image_width, m_image_height);
+    initialize();
+    std::print("P3\n{} {}\n255\n", image_width, m_image_height);
 
     for (int j = 0; j < m_image_height; ++j) {
         std::print(stderr, "\rScanlines remaining: {} ", m_image_height - j);
         std::fflush(stderr);
-        for (int i = 0; i < m_image_width; ++i) {
+        for (int i = 0; i < image_width; ++i) {
             Vector3 pixel_color{0, 0, 0};
-            for (int sample = 0; sample < m_samples_per_pixel; ++sample) {
+            for (int sample = 0; sample < samples_per_pixel; ++sample) {
                 Ray r = getRay(i, j);
-                Vector3 ray_color = rayColor(r, m_max_depth, world);
+                Vector3 ray_color = rayColor(r, max_depth, world);
                 pixel_color += ray_color;
             }
             std::print("{:c} ", m_pixel_samples_scale * pixel_color);
@@ -62,24 +51,32 @@ void Camera::render(const Hittable &world) {
 }
 
 void Camera::initialize() {
-    m_image_height = static_cast<int>(std::round(m_image_width / m_aspect_ratio));
+    m_image_height = static_cast<int>(std::round(image_width / aspect_ratio));
+    m_image_height = std::max(1, m_image_height);
 
-    double focal_length = 1.0;
-    double viewport_height = 2.0;
-    double viewport_width = viewport_height * static_cast<double>(m_image_width) / static_cast<double>(m_image_height);
-    m_center = Vector3{0.0, 0.0, 0.0};
+    double focal_length = (look_at - look_from).length();
+    double theta = degreesToRadians(vertical_fov);
+    double h = std::tan(theta / 2.0);
+    double viewport_height = 2.0 * h * focal_length;
+    double viewport_width = viewport_height * static_cast<double>(image_width) / static_cast<double>(m_image_height);
+
+    m_w = (look_from - look_at).normalized();
+    m_u = up.cross(m_w).normalized();
+    m_v = m_w.cross(m_u);
 
     // Vectors across the horizontal and down the vertical.
-    Vector3 viewport_u{viewport_width, 0, 0};
-    Vector3 viewport_v{0, -viewport_height, 0};
+    Vector3 viewport_u = viewport_width * m_u;
+    Vector3 viewport_v = viewport_height * -m_v;
 
     // Horizontal and vertical deltas from pixel to pixel.
-    m_pixel_delta_u = viewport_u / m_image_width;
+    m_pixel_delta_u = viewport_u / image_width;
     m_pixel_delta_v = viewport_v / m_image_height;
 
     // The location of the upper left pixel.
-    Vector3 viewport_upper_left = m_center - Vector3{0, 0, focal_length} - (viewport_u / 2) - (viewport_v / 2);
+    Vector3 viewport_upper_left = look_from - (focal_length * m_w) - (viewport_u / 2) - (viewport_v / 2);
     m_pixel_origin = viewport_upper_left + 0.5*(m_pixel_delta_u + m_pixel_delta_v);
+
+    m_pixel_samples_scale = 1.0 / samples_per_pixel;
 }
 
 Vector3 sampleSquare() {
@@ -93,7 +90,7 @@ Ray Camera::getRay(int i, int j) const {
     Vector3 pixel_sample = m_pixel_origin
                         + ((i + offset.x) * m_pixel_delta_u)
                         + ((j + offset.y) * m_pixel_delta_v);
-    return Ray{m_center, pixel_sample - m_center};
+    return Ray{look_from, pixel_sample - look_from};
 }
 
 Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {

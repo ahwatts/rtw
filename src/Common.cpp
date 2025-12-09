@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <limits>
+#include <numbers>
 #include <random>
 
 const double RTW_INFINITY = std::numeric_limits<double>::infinity();
@@ -22,4 +23,8 @@ double linearToGamma(double linear) {
     } else {
         return 0;
     }
+}
+
+double degreesToRadians(double degrees) {
+    return degrees * std::numbers::pi / 180.0;
 }

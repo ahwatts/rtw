@@ -6,5 +6,6 @@ extern const double RTW_INFINITY;
 double randomDouble();
 double randomDouble(double min, double max);
 double linearToGamma(double linear);
+double degreesToRadians(double degrees);
 
 #endif
