@@ -33,6 +33,7 @@ public:
     static Vector3 random(double min, double max);
     static Vector3 randomUnit();
     static Vector3 randomOnHemisphere(const Vector3 &normal);
+    static Vector3 randomInUnitDisk();
 
     union {
         double e[3];

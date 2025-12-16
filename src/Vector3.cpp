@@ -122,6 +122,16 @@ Vector3 Vector3::randomOnHemisphere(const Vector3 &normal) {
     }
 }
 
+Vector3 Vector3::randomInUnitDisk()
+{
+    while (true) {
+        Vector3 p = Vector3{randomDouble(-1, 1), randomDouble(-1, 1), 0};
+        if (p.lengthSquared() < 1) {
+            return p;
+        }
+    }
+}
+
 Vector3 operator+(const Vector3 &v1, const Vector3 &v2) {
     return Vector3{
         v1.x + v2.x,

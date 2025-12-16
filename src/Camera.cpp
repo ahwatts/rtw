@@ -15,6 +15,8 @@ Camera::Camera()
   image_width{100},
   samples_per_pixel{1},
   max_depth{1},
+  defocus_angle{0},
+  focus_dist{10},
   look_from{0, 0, 0},
   look_at{0, 0, -1},
   up{0, 1, 0},
@@ -25,7 +27,9 @@ Camera::Camera()
   m_pixel_delta_v{},
   m_u{1, 0, 0},
   m_v{0, 1, 0},
-  m_w{0, 0, 1}
+  m_w{0, 0, 1},
+  m_defocus_disk_u{1, 0, 0},
+  m_defocus_disk_v{0, 1, 0}
 {}
 
 void Camera::render(const Hittable &world) {
@@ -53,11 +57,12 @@ void Camera::render(const Hittable &world) {
 void Camera::initialize() {
     m_image_height = static_cast<int>(std::round(image_width / aspect_ratio));
     m_image_height = std::max(1, m_image_height);
+    m_pixel_samples_scale = 1.0 / samples_per_pixel;
 
-    double focal_length = (look_at - look_from).length();
+    // double focal_length = (look_at - look_from).length();
     double theta = degreesToRadians(vertical_fov);
     double h = std::tan(theta / 2.0);
-    double viewport_height = 2.0 * h * focal_length;
+    double viewport_height = 2.0 * h * focus_dist;
     double viewport_width = viewport_height * static_cast<double>(image_width) / static_cast<double>(m_image_height);
 
     m_w = (look_from - look_at).normalized();
@@ -73,10 +78,12 @@ void Camera::initialize() {
     m_pixel_delta_v = viewport_v / m_image_height;
 
     // The location of the upper left pixel.
-    Vector3 viewport_upper_left = look_from - (focal_length * m_w) - (viewport_u / 2) - (viewport_v / 2);
+    Vector3 viewport_upper_left = look_from - (focus_dist * m_w) - (viewport_u / 2) - (viewport_v / 2);
     m_pixel_origin = viewport_upper_left + 0.5*(m_pixel_delta_u + m_pixel_delta_v);
 
-    m_pixel_samples_scale = 1.0 / samples_per_pixel;
+    double defocus_radius = focus_dist * std::tan(degreesToRadians(defocus_angle / 2));
+    m_defocus_disk_u = m_u * defocus_radius;
+    m_defocus_disk_v = m_v * defocus_radius;
 }
 
 Vector3 sampleSquare() {
@@ -84,13 +91,16 @@ Vector3 sampleSquare() {
 }
 
 Ray Camera::getRay(int i, int j) const {
-    // Construct a camera ray originating from the (camera) origin an directed
-    // at at a randomly sampled point around the pixel (i, j).
+    // Construct a camera ray originating from the defocus disk and directed at
+    // a randomly sampled point around the pixel (i, j).
     Vector3 offset = sampleSquare();
     Vector3 pixel_sample = m_pixel_origin
                         + ((i + offset.x) * m_pixel_delta_u)
                         + ((j + offset.y) * m_pixel_delta_v);
-    return Ray{look_from, pixel_sample - look_from};
+
+    Vector3 ray_origin = (defocus_angle <= 0) ? look_from : defocusDiskSample();
+    Vector3 ray_direction = pixel_sample - ray_origin;
+    return Ray{ray_origin, ray_direction};
 }
 
 Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
@@ -112,4 +122,10 @@ Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
         double a = 0.5 * (unit_direction.y + 1.0);
         return (1.0 - a)*Vector3{1.0, 1.0, 1.0} + a*Vector3{0.5, 0.7, 1.0};
     }
+}
+
+Vector3 Camera::defocusDiskSample() const
+{
+    Vector3 p = Vector3::randomInUnitDisk();
+    return look_from + (p.x * m_defocus_disk_u) + (p.y * m_defocus_disk_v);
 }

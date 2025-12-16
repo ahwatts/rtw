@@ -23,10 +23,14 @@ public:
     int samples_per_pixel;
     int max_depth;
 
+    double defocus_angle;
+    double focus_dist;
+
 private:
     void initialize();
     Ray getRay(int i, int j) const;
     Vector3 rayColor(const Ray &r, int depth, const Hittable &world) const;
+    Vector3 defocusDiskSample() const;
 
     int m_image_height;
     double m_pixel_samples_scale;
@@ -38,6 +42,7 @@ private:
     Vector3 m_pixel_delta_u, m_pixel_delta_v;
 
     Vector3 m_u, m_v, m_w;
+    Vector3 m_defocus_disk_u, m_defocus_disk_v;
 };
 
 #endif
