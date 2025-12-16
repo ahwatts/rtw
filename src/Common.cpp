@@ -9,7 +9,8 @@ const double RTW_INFINITY = std::numeric_limits<double>::infinity();
 
 double randomDouble() {
     static std::uniform_real_distribution<double> dist{0.0, 1.0};
-    static std::default_random_engine generator;
+    static std::random_device rand;
+    static std::default_random_engine generator{rand()};
     return dist(generator);
 }
 
