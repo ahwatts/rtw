@@ -1,12 +1,16 @@
 #include "Camera.h"
 
 #include <cmath>
+#include <functional>
 #include <print>
+#include <vector>
+#include <thread>
 
 #include "Common.h"
 #include "Hittable.h"
 #include "Material.h"
 #include "Ray.h"
+#include "Vector3.h"
 
 Vector3 sampleSquare();
 
@@ -34,24 +38,74 @@ Camera::Camera()
 
 void Camera::render(const Hittable &world) {
     initialize();
+    std::vector<Vector3>::size_type num_pixels = image_width * m_image_height;
+    std::vector<Vector3> frame_buffer{num_pixels};
+
+    int num_threads = std::thread::hardware_concurrency();
+    std::vector<std::thread> threads;
+    std::println(stderr, "Using {} threads", num_threads);
+    if (num_threads <= 1) {
+        for (int j = 0; j < m_image_height; ++j) {
+            renderLine(j, world, frame_buffer);
+        }
+    } else {
+        for (int t = 0; t < num_threads; ++t) {
+            threads.emplace_back(std::thread{
+                &Camera::renderThread,
+                this,
+                t, num_threads,
+                std::ref(world),
+                std::ref(frame_buffer)
+            });
+        }
+    }
+
+    for (auto &t : threads) {
+        std::println(stderr, "waiting on thread {}", t.get_id());
+        t.join();
+    }
+    std::println(stderr, "all threads completed");
+
     std::print("P3\n{} {}\n255\n", image_width, m_image_height);
 
     for (int j = 0; j < m_image_height; ++j) {
-        std::print(stderr, "\rScanlines remaining: {} ", m_image_height - j);
-        std::fflush(stderr);
+        // std::print(stderr, "\rScanlines remaining: {} ", m_image_height - j);
+        // std::fflush(stderr);
         for (int i = 0; i < image_width; ++i) {
-            Vector3 pixel_color{0, 0, 0};
-            for (int sample = 0; sample < samples_per_pixel; ++sample) {
-                Ray r = getRay(i, j);
-                Vector3 ray_color = rayColor(r, max_depth, world);
-                pixel_color += ray_color;
-            }
-            std::print("{:c} ", m_pixel_samples_scale * pixel_color);
+            // Vector3 pixel_color{0, 0, 0};
+            // for (int sample = 0; sample < samples_per_pixel; ++sample) {
+            //     Ray r = getRay(i, j);
+            //     Vector3 ray_color = rayColor(r, max_depth, world);
+            //     pixel_color += ray_color;
+            // }
+            std::print("{:c} ", frame_buffer[(j * image_width) + i]);
         }
         std::print("\n");
     }
 
     std::println(stderr, "\rDone.                    ");
+}
+
+void Camera::renderThread(int start, int step, const Hittable &world, std::vector<Vector3> &buffer) const {
+    for (int j = start; j < m_image_height; j += step) {
+        std::println(stderr, "Thread ({}) {} rendering line {}/{}", std::this_thread::get_id(), start, j, m_image_height);
+        renderLine(j, world, buffer);
+    }
+    std::println(stderr, "Thread {} finished", start);
+}
+
+void Camera::renderLine(int j, const Hittable &world, std::vector<Vector3> &buffer) const {
+    for (int i = 0; i < image_width; ++i) {
+        Vector3 pixel_color{0, 0, 0};
+        for (int sample = 0; sample < samples_per_pixel; ++sample) {
+            Ray r = getRay(i, j);
+            Vector3 ray_color = rayColor(r, max_depth, world);
+            pixel_color += ray_color;
+        }
+        pixel_color *= m_pixel_samples_scale;
+        int pixel_num = (j * image_width) + i;
+        buffer[pixel_num] = pixel_color;
+    }
 }
 
 void Camera::initialize() {

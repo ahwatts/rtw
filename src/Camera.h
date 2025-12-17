@@ -31,6 +31,8 @@ private:
     Ray getRay(int i, int j) const;
     Vector3 rayColor(const Ray &r, int depth, const Hittable &world) const;
     Vector3 defocusDiskSample() const;
+    void renderThread(int start, int step, const Hittable &world, std::vector<Vector3> &buffer) const;
+    void renderLine(int row, const Hittable &world, std::vector<Vector3> &buffer) const;
 
     int m_image_height;
     double m_pixel_samples_scale;
