@@ -1,6 +1,8 @@
 #ifndef _RTW_CAMERA_H_
 #define _RTW_CAMERA_H_
 
+#include <vector>
+
 #include "Vector3.h"
 
 class Hittable;
