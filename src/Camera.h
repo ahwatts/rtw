@@ -1,12 +1,19 @@
 #ifndef _RTW_CAMERA_H_
 #define _RTW_CAMERA_H_
 
+#include <atomic>
 #include <vector>
 
 #include "Vector3.h"
 
 class Hittable;
 class Ray;
+
+struct RenderState {
+    const Hittable &world;
+    std::vector<Vector3> buffer;
+    std::atomic_int remaining;
+};
 
 class Camera {
 public:
@@ -33,8 +40,8 @@ private:
     Ray getRay(int i, int j) const;
     Vector3 rayColor(const Ray &r, int depth, const Hittable &world) const;
     Vector3 defocusDiskSample() const;
-    void renderThread(int start, int step, const Hittable &world, std::vector<Vector3> &buffer) const;
-    void renderLine(int row, const Hittable &world, std::vector<Vector3> &buffer) const;
+    void renderThread(int start, int step, RenderState &state) const;
+    void renderLine(int row, RenderState &state) const;
 
     int m_image_height;
     double m_pixel_samples_scale;
