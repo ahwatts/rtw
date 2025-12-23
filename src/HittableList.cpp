@@ -1,11 +1,13 @@
 #include "HittableList.h"
 
 HittableList::HittableList()
-: objects{}
+: objects{},
+  m_bbox{}
 {}
 
 HittableList::HittableList(std::shared_ptr<Hittable> object)
-: objects{}
+: objects{},
+  m_bbox{}
 {
     add(object);
 }
@@ -16,6 +18,7 @@ void HittableList::clear() {
 
 void HittableList::add(std::shared_ptr<Hittable> object) {
     objects.push_back(object);
+    m_bbox = AABB{m_bbox, object->boundingBox()};
 }
 
 bool HittableList::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
@@ -32,4 +35,8 @@ bool HittableList::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
     }
 
     return hit_anything;
+}
+
+AABB HittableList::boundingBox() const {
+    return m_bbox;
 }

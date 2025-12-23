@@ -15,6 +15,11 @@ Interval::Interval(double min, double max)
   max{max}
 {}
 
+Interval::Interval(const Interval &a, const Interval &b)
+: min{a.min <= b.min ? a.min : b.min},
+  max{a.max <= b.max ? a.max : b.max}
+{}
+
 double Interval::size() const {
     return max - min;
 }
@@ -27,9 +32,13 @@ bool Interval::surrounds(double x) const {
     return min < x && x < max;
 }
 
-double Interval::clamp(double x) const
-{
+double Interval::clamp(double x) const {
     if (x < min) return min;
     if (x > max) return max;
     return x;
+}
+
+Interval Interval::expand(double delta) const {
+    double padding = delta / 2;
+    return Interval{min - padding, max + padding};
 }

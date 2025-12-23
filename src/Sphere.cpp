@@ -2,19 +2,30 @@
 
 #include <cmath>
 
+#include "AABB.h"
 #include "Vector3.h"
 
 Sphere::Sphere(const Vector3 &center, double radius, std::shared_ptr<Material> mat)
 : m_center{center, Vector3{0, 0, 0}},
   m_radius{std::fmax(radius, 0.0)},
-  m_mat{mat}
-{}
+  m_mat{mat},
+  m_bbox{}
+{
+    Vector3 rvec = Vector3{radius, radius, radius};
+    m_bbox = AABB{center - rvec, center + rvec};
+}
 
 Sphere::Sphere(const Vector3 &center1, const Vector3 &center2, double radius, std::shared_ptr<Material> mat)
 : m_center{center1, center2 - center1},
   m_radius{std::fmax(radius, 0.0)},
-  m_mat{mat}
-{}
+  m_mat{mat},
+  m_bbox{}
+{
+    Vector3 rvec = Vector3{radius, radius, radius};
+    AABB box1{m_center.at(0) - rvec, m_center.at(0) + rvec};
+    AABB box2{m_center.at(1) - rvec, m_center.at(1) + rvec};
+    m_bbox = AABB{box1, box2};
+}
 
 bool Sphere::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
     Vector3 current_center = m_center.at(r.time());
@@ -44,4 +55,8 @@ bool Sphere::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
     rec.set_face_normal(r, (rec.p - current_center) / m_radius);
     rec.mat = m_mat;
     return true;
+}
+
+AABB Sphere::boundingBox() const {
+    return m_bbox;
 }

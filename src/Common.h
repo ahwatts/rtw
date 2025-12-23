@@ -3,6 +3,7 @@
 
 extern const double RTW_INFINITY;
 
+int randomInt(int min, int max);
 double randomDouble();
 double randomDouble(double min, double max);
 double linearToGamma(double linear);

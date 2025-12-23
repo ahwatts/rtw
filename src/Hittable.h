@@ -6,6 +6,7 @@
 #include "Interval.h"
 #include "Vector3.h"
 
+class AABB;
 class Material;
 class Ray;
 
@@ -24,6 +25,7 @@ class Hittable {
 public:
     virtual ~Hittable() = default;
     virtual bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const = 0;
+    virtual AABB boundingBox() const = 0;
 };
 
 #endif

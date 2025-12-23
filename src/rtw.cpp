@@ -1,5 +1,6 @@
 #include <memory>
 
+#include "BVH.h"
 #include "Camera.h"
 #include "HittableList.h"
 #include "Material.h"
@@ -48,6 +49,8 @@ int main(int argc, char **argv) {
 
     auto material3 = std::make_shared<Metal>(Vector3{0.7, 0.6, 0.5}, 0.0);
     world.add(std::make_shared<Sphere>(Vector3(4, 1, 0), 1.0, material3));
+
+    world = HittableList{std::make_shared<BVHNode>(world)};
 
     Camera camera;
     camera.aspect_ratio = 16.0 / 9.0;

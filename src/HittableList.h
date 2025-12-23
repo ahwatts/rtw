@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 
+#include "AABB.h"
 #include "Hittable.h"
 #include "Interval.h"
 
@@ -17,8 +18,12 @@ public:
     void clear();
     void add(std::shared_ptr<Hittable> object);
     bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
+    AABB boundingBox() const override;
 
     std::vector<std::shared_ptr<Hittable>> objects;
+
+private:
+    AABB m_bbox;
 };
 
 #endif

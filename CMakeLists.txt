@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 4.1.0)
 project(rtw)
 add_executable(rtw
+    src/AABB.cpp
+    src/BVH.cpp
     src/Camera.cpp
     src/Common.cpp
     src/Hittable.cpp
