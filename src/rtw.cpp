@@ -18,12 +18,13 @@ int main(int argc, char **argv) {
             if ((center - Vector3{4, 0.2, 0}).length() > 0.0) {
                 double choose_mat = randomDouble();
                 std::shared_ptr<Material> sphere_material;
+                Vector3 center2 = center + Vector3{0, randomDouble(0, 0.5), 0};
 
                 if (choose_mat < 0.8) {
                     // Diffuse
                     Vector3 albedo = Vector3::random() * Vector3::random();
                     sphere_material = std::make_shared<Lambertian>(albedo);
-                    world.add(std::make_shared<Sphere>(center, 0.2, sphere_material));
+                    world.add(std::make_shared<Sphere>(center, center2, 0.2, sphere_material));
                 } else if (choose_mat < 0.95) {
                     // Metal
                     Vector3 albedo = Vector3::random(0.5, 1);
@@ -51,10 +52,10 @@ int main(int argc, char **argv) {
     Camera camera;
     camera.aspect_ratio = 16.0 / 9.0;
 
-    camera.image_width = 1200;
-    camera.samples_per_pixel = 500;
-    // camera.image_width = 400;
-    // camera.samples_per_pixel = 100;
+    // camera.image_width = 1200;
+    // camera.samples_per_pixel = 500;
+    camera.image_width = 400;
+    camera.samples_per_pixel = 100;
 
     camera.max_depth = 50;
     camera.vertical_fov = 20;

@@ -148,7 +148,8 @@ Ray Camera::getRay(int i, int j) const {
 
     Vector3 ray_origin = (defocus_angle <= 0) ? look_from : defocusDiskSample();
     Vector3 ray_direction = pixel_sample - ray_origin;
-    return Ray{ray_origin, ray_direction};
+    double ray_time = randomDouble();
+    return Ray{ray_origin, ray_direction, ray_time};
 }
 
 Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {

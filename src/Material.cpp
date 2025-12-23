@@ -21,7 +21,7 @@ bool Lambertian::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuati
         scatter_dir = rec.normal;
     }
 
-    scattered = Ray{rec.p, scatter_dir};
+    scattered = Ray{rec.p, scatter_dir, in.time()};
     attenuation = m_albedo;
     return true;
 }
@@ -34,7 +34,7 @@ Metal::Metal(const Vector3 &albedo, double fuzz)
 bool Metal::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const {
     Vector3 reflected = in.direction().reflect(rec.normal);
     reflected = reflected.normalized() + (m_fuzz * Vector3::randomUnit());
-    scattered = Ray{rec.p, reflected};
+    scattered = Ray{rec.p, reflected, in.time()};
     attenuation = m_albedo;
     return reflected.dot(rec.normal) > 0;
 }
@@ -46,7 +46,7 @@ Dielectric::Dielectric(double eta)
 bool Dielectric::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const {
     double eta = rec.front_face ? (1.0 / m_eta) : m_eta;
     Vector3 unitIn = in.direction().normalized();
-    
+
     double cosTheta = std::fmin(dot(-unitIn, rec.normal), 1.0);
     double sinTheta = std::sqrt(1.0 - cosTheta*cosTheta);
 
@@ -58,9 +58,9 @@ bool Dielectric::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuati
         // Refraction.
         scatterDir = unitIn.refract(rec.normal, eta);
     }
-    
+
     attenuation = Vector3{1.0, 1.0, 1.0};
-    scattered = Ray{rec.p, scatterDir};
+    scattered = Ray{rec.p, scatterDir, in.time()};
     return true;
 }
 

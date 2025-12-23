@@ -5,16 +5,17 @@
 
 #include "Hittable.h"
 #include "Interval.h"
-#include "Vector3.h"
+#include "Ray.h"
 
 class Material;
 
 class Sphere : public Hittable {
 public:
     Sphere(const Vector3 &center, double radius, std::shared_ptr<Material> mat);
+    Sphere(const Vector3 &center1, const Vector3 &center2, double radius, std::shared_ptr<Material> mat);
     bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
 private:
-    Vector3 m_center;
+    Ray m_center;
     double m_radius;
     std::shared_ptr<Material> m_mat;
 };
