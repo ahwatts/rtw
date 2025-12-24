@@ -18,7 +18,12 @@ BVHNode::BVHNode(HittableList list)
 BVHNode::BVHNode(std::vector<std::shared_ptr<Hittable>> &objects, size_t start, size_t end)
     : m_left{}, m_right{}, m_bbox{}
 {
-    int axis = randomInt(0, 2);
+    m_bbox = AABB::empty;
+    for (size_t i = start; i < end; ++i) {
+        m_bbox = AABB{m_bbox, objects[i]->boundingBox()};
+    }
+
+    int axis = m_bbox.longestAxis();
     auto comparator = (axis == 0) ? boxXCompare
         : (axis == 1) ? boxYCompare
         : boxZCompare;
@@ -35,8 +40,6 @@ BVHNode::BVHNode(std::vector<std::shared_ptr<Hittable>> &objects, size_t start, 
         m_left = std::make_shared<BVHNode>(objects, start, mid);
         m_right = std::make_shared<BVHNode>(objects, mid, end);
     }
-
-    m_bbox = AABB{m_left->boundingBox(), m_right->boundingBox()};
 }
 
 bool BVHNode::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {

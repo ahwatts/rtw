@@ -15,6 +15,9 @@ public:
 
     const Interval& axisInterval(int n) const;
     bool hit(const Ray &r, Interval ray_t) const;
+    int longestAxis() const;
+
+    static const AABB empty, universe;
 
 private:
     Interval x, y, z;

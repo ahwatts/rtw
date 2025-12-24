@@ -4,6 +4,9 @@
 #include "Ray.h"
 #include "Vector3.h"
 
+const AABB AABB::empty{Interval::empty, Interval::empty, Interval::empty};
+const AABB AABB::universe{Interval::universe, Interval::universe, Interval::universe};
+
 AABB::AABB() : x{}, y{}, z{} {}
 
 AABB::AABB(const Interval &x, const Interval &y, const Interval &z)
@@ -53,4 +56,13 @@ bool AABB::hit(const Ray &r, Interval ray_t) const {
         }
     }
     return true;
+}
+
+int AABB::longestAxis() const
+{
+    if (x.size() > y.size()) {
+        return x.size() > z.size() ? 0 : 2;
+    } else {
+        return y.size() > z.size() ? 1 : 2;
+    }
 }
