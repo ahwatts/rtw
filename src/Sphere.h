@@ -15,8 +15,8 @@ public:
     Sphere(const Vector3 &center, double radius, std::shared_ptr<Material> mat);
     Sphere(const Vector3 &center1, const Vector3 &center2, double radius, std::shared_ptr<Material> mat);
     bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
-    AABB boundingBox() const override;
-
+    const AABB& boundingBox() const override;
+    
 private:
     Ray m_center;
     double m_radius;

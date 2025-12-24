@@ -31,8 +31,8 @@ const Interval &AABB::axisInterval(int n) const {
 }
 
 bool AABB::hit(const Ray &r, Interval ray_t) const {
-    const Vector3 ray_origin = r.origin();
-    const Vector3 ray_dir = r.direction();
+    const Vector3 &ray_origin = r.origin();
+    const Vector3 &ray_dir = r.direction();
     for (int axis = 0; axis < 3; ++axis) {
         const Interval& ab = axisInterval(axis);
         const double dir_inv = 1.0 / ray_dir[axis];

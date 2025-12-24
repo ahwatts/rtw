@@ -18,7 +18,7 @@ public:
     void clear();
     void add(std::shared_ptr<Hittable> object);
     bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
-    AABB boundingBox() const override;
+    const AABB& boundingBox() const override;
 
     std::vector<std::shared_ptr<Hittable>> objects;
 

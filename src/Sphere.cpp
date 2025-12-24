@@ -57,6 +57,6 @@ bool Sphere::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
     return true;
 }
 
-AABB Sphere::boundingBox() const {
+const AABB& Sphere::boundingBox() const {
     return m_bbox;
 }

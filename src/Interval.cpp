@@ -1,5 +1,7 @@
 #include "Interval.h"
 
+#include <algorithm>
+
 #include "Common.h"
 
 const Interval Interval::empty{+RTW_INFINITY, -RTW_INFINITY};
@@ -16,8 +18,8 @@ Interval::Interval(double min, double max)
 {}
 
 Interval::Interval(const Interval &a, const Interval &b)
-: min{a.min <= b.min ? a.min : b.min},
-  max{a.max <= b.max ? a.max : b.max}
+: min{std::min(a.min, b.min)},
+  max{std::max(a.max, b.max)}
 {}
 
 double Interval::size() const {

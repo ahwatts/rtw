@@ -40,12 +40,16 @@ BVHNode::BVHNode(std::vector<std::shared_ptr<Hittable>> &objects, size_t start, 
 }
 
 bool BVHNode::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
+    if (!m_bbox.hit(r, ray_t)) return false;
+    
     bool hit_left = m_left->hit(r, ray_t, rec);
-    bool hit_right = m_right->hit(r, Interval{ray_t.min, hit_left ? rec.t : ray_t.max}, rec);
+    // If we got a hit on the left side, only check nearer hits on the other side.
+    if (hit_left) ray_t.max = rec.t;
+    bool hit_right = m_right->hit(r, ray_t, rec);
     return hit_left || hit_right;
 }
 
-AABB BVHNode::boundingBox() const {
+const AABB& BVHNode::boundingBox() const {
     return m_bbox;
 }
 

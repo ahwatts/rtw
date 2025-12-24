@@ -37,6 +37,6 @@ bool HittableList::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
     return hit_anything;
 }
 
-AABB HittableList::boundingBox() const {
+const AABB& HittableList::boundingBox() const {
     return m_bbox;
 }

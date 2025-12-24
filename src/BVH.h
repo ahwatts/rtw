@@ -17,7 +17,7 @@ public:
     BVHNode(std::vector<std::shared_ptr<Hittable>> &objects, size_t start, size_t end);
 
     bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
-    AABB boundingBox() const override;
+    const AABB& boundingBox() const override;
 
 private:
     static bool boxCompare(const std::shared_ptr<Hittable> a, const std::shared_ptr<Hittable> b, int axis);
