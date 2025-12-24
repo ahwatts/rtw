@@ -15,3 +15,4 @@ add_executable(rtw
     src/Vector3.cpp
     src/rtw.cpp)
 target_compile_features(rtw PUBLIC cxx_std_23)
+target_include_directories(rtw PRIVATE vendor/CLI11)

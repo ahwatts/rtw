@@ -1,5 +1,7 @@
 #include <memory>
 
+#include <CLI11.hpp>
+
 #include "BVH.h"
 #include "Camera.h"
 #include "HittableList.h"
@@ -9,6 +11,14 @@
 #include "Vector3.h"
 
 int main(int argc, char **argv) {
+    int image_width{400};
+    int samples_per_pixel{100};
+
+    CLI::App app;
+    app.add_option("-w,--width", image_width, "Image width")->default_val(400);
+    app.add_option("-s,--samples-per-pixel", samples_per_pixel, "Samples per pixel")->default_val(100);
+    CLI11_PARSE(app, argc, argv);
+
     HittableList world{};
 
     auto checker = std::make_shared<Checkerboard>(0.32, Vector3{.2, .3, .1}, Vector3{.9, .9, .9});
@@ -58,11 +68,8 @@ int main(int argc, char **argv) {
     Camera camera;
     camera.aspect_ratio = 16.0 / 9.0;
 
-    camera.image_width = 1200;
-    // camera.image_width = 400;
-
-    // camera.samples_per_pixel = 500;
-    camera.samples_per_pixel = 100;
+    camera.image_width = image_width;
+    camera.samples_per_pixel = samples_per_pixel;
 
     camera.max_depth = 50;
     camera.vertical_fov = 20;
