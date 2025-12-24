@@ -9,8 +9,9 @@ add_executable(rtw
     src/HittableList.cpp
     src/Interval.cpp
     src/Material.cpp
-    src/Sphere.cpp
     src/Ray.cpp
+    src/Sphere.cpp
+    src/Texture.cpp
     src/Vector3.cpp
     src/rtw.cpp)
 target_compile_features(rtw PUBLIC cxx_std_23)

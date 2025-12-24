@@ -5,11 +5,14 @@
 #include "HittableList.h"
 #include "Material.h"
 #include "Sphere.h"
+#include "Texture.h"
 #include "Vector3.h"
 
 int main(int argc, char **argv) {
     HittableList world{};
-    auto material_ground = std::make_shared<Lambertian>(Vector3{0.5, 0.5, 0.5});
+
+    auto checker = std::make_shared<Checkerboard>(0.32, Vector3{.2, .3, .1}, Vector3{.9, .9, .9});
+    auto material_ground = std::make_shared<Lambertian>(checker);
     world.add(std::make_shared<Sphere>(Vector3{0, -1000, 0}, 1000, material_ground));
 
     for (int a = -11; a < 11; ++a) {
@@ -55,9 +58,10 @@ int main(int argc, char **argv) {
     Camera camera;
     camera.aspect_ratio = 16.0 / 9.0;
 
-    // camera.image_width = 1200;
+    camera.image_width = 1200;
+    // camera.image_width = 400;
+
     // camera.samples_per_pixel = 500;
-    camera.image_width = 400;
     camera.samples_per_pixel = 100;
 
     camera.max_depth = 50;

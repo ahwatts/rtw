@@ -4,13 +4,18 @@
 
 #include "Hittable.h"
 #include "Ray.h"
+#include "Texture.h"
 
 bool Material::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const {
     return false;
 }
 
 Lambertian::Lambertian(const Vector3 &albedo)
-: m_albedo{albedo}
+: m_albedo{std::make_shared<SolidColor>(albedo)}
+{}
+
+Lambertian::Lambertian(std::shared_ptr<Texture> tex)
+: m_albedo{tex}
 {}
 
 bool Lambertian::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const
@@ -22,7 +27,7 @@ bool Lambertian::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuati
     }
 
     scattered = Ray{rec.p, scatter_dir, in.time()};
-    attenuation = m_albedo;
+    attenuation = m_albedo->value(rec.u, rec.v, rec.p);
     return true;
 }
 

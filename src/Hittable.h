@@ -16,6 +16,7 @@ public:
     Vector3 normal;
     std::shared_ptr<Material> mat;
     double t;
+    double u, v;
     bool front_face;
 
     void set_face_normal(const Ray &r, const Vector3 &outward_normal);

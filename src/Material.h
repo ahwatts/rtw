@@ -1,6 +1,7 @@
 #ifndef _RTW_MATERIAL_H_
 #define _RTW_MATERIAL_H_
 
+#include "Texture.h"
 #include "Vector3.h"
 
 class HitRecord;
@@ -15,9 +16,10 @@ public:
 class Lambertian : public Material {
 public:
     Lambertian(const Vector3 &albedo);
+    Lambertian(std::shared_ptr<Texture> tex);
     bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const override;
 private:
-    Vector3 m_albedo;
+    std::shared_ptr<Texture> m_albedo;
 };
 
 class Metal : public Material {
