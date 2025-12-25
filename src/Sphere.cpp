@@ -1,6 +1,9 @@
 #include "Sphere.h"
 
 #include <cmath>
+#include <memory>
+#include <numbers>
+#include <utility>
 
 #include "AABB.h"
 #include "Vector3.h"
@@ -52,11 +55,22 @@ bool Sphere::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
     // Record the hit record and return true.
     rec.t = root;
     rec.p = r.at(rec.t);
-    rec.set_face_normal(r, (rec.p - current_center) / m_radius);
+    Vector3 outward_normal = (rec.p - current_center) / m_radius;
+    rec.set_face_normal(r, outward_normal);
+    auto uv = sphereUV(outward_normal);
+    rec.u = uv.first;
+    rec.v = uv.second;
     rec.mat = m_mat;
     return true;
 }
 
 const AABB& Sphere::boundingBox() const {
     return m_bbox;
+}
+
+std::pair<double, double> Sphere::sphereUV(const Vector3 &p) {
+    static double pi = std::numbers::pi;
+    double theta = std::acos(-p.y);
+    double phi = std::atan2(-p.z, p.x) + pi;
+    return std::pair<double, double>{phi / (2*pi), theta / pi};
 }

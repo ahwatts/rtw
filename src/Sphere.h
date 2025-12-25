@@ -2,6 +2,7 @@
 #define _RTW_SPHERE_H_
 
 #include <memory>
+#include <utility>
 
 #include "AABB.h"
 #include "Hittable.h"
@@ -18,6 +19,8 @@ public:
     const AABB& boundingBox() const override;
     
 private:
+    static std::pair<double, double> sphereUV(const Vector3 &p);
+
     Ray m_center;
     double m_radius;
     std::shared_ptr<Material> m_mat;
