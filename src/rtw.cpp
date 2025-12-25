@@ -1,4 +1,5 @@
 #include <memory>
+#include <print>
 
 #include <CLI11.hpp>
 
@@ -10,20 +11,52 @@
 #include "Texture.h"
 #include "Vector3.h"
 
+struct Scene {
+    HittableList world;
+    Camera camera;
+};
+
+void setupDefaultSpheres(Scene &scene, bool bouncing);
+void setupCheckeredSpheres(Scene &scene);
+
 int main(int argc, char **argv) {
     int image_width{400};
     int samples_per_pixel{100};
+    bool bouncing{false};
 
     CLI::App app;
     app.add_option("-w,--width", image_width, "Image width")->default_val(400);
-    app.add_option("-s,--samples-per-pixel", samples_per_pixel, "Samples per pixel")->default_val(100);
+    app.add_option("-q,--quality", samples_per_pixel, "Quality (Samples per pixel)")->default_val(100);
+    
+    auto default_app = app.add_subcommand("default", "Render the default spheres image");
+    default_app->add_flag("-b,--bouncing", bouncing, "Make the default spheres scene have bouncing spheres");
+
+    app.add_subcommand("checkered", "Render the checkered spheres image");
+
     CLI11_PARSE(app, argc, argv);
+    std::println(stderr, "Scene width: {}\nSamples per pixel: {}", image_width, samples_per_pixel, bouncing);
 
-    HittableList world{};
+    Scene scene;
+    scene.camera.image_width = image_width;
+    scene.camera.samples_per_pixel = samples_per_pixel;
 
+    if (app.got_subcommand("checkered")) {
+        std::println(stderr, "Rendering checkered spheres scene");
+        setupCheckeredSpheres(scene);
+    } else {
+        std::println(stderr, "Rendering default spheres scene\nBouncing: {}", bouncing);
+        setupDefaultSpheres(scene, bouncing);
+    }
+    
+    scene.camera.render(scene.world);
+
+    return 0;
+}
+
+void setupDefaultSpheres(Scene &scene, bool bouncing) {
     auto checker = std::make_shared<Checkerboard>(0.32, Vector3{.2, .3, .1}, Vector3{.9, .9, .9});
     auto material_ground = std::make_shared<Lambertian>(checker);
-    world.add(std::make_shared<Sphere>(Vector3{0, -1000, 0}, 1000, material_ground));
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, -1000, 0}, 1000, material_ground));
 
     for (int a = -11; a < 11; ++a) {
         for (int b = -11; b < 11; ++b) {
@@ -38,48 +71,58 @@ int main(int argc, char **argv) {
                     // Diffuse
                     Vector3 albedo = Vector3::random() * Vector3::random();
                     sphere_material = std::make_shared<Lambertian>(albedo);
-                    world.add(std::make_shared<Sphere>(center, center2, 0.2, sphere_material));
+                    if (bouncing) {
+                        scene.world.add(std::make_shared<Sphere>(center, center2, 0.2, sphere_material));
+                    } else {
+                        scene.world.add(std::make_shared<Sphere>(center, 0.2, sphere_material));
+                    }
                 } else if (choose_mat < 0.95) {
                     // Metal
                     Vector3 albedo = Vector3::random(0.5, 1);
                     double fuzz = randomDouble(0, 0.5);
                     sphere_material = std::make_shared<Metal>(albedo, fuzz);
-                    world.add(std::make_shared<Sphere>(center, 0.2, sphere_material));
+                    scene.world.add(std::make_shared<Sphere>(center, 0.2, sphere_material));
                 } else {
                     // Glass
                     sphere_material = std::make_shared<Dielectric>(1.5);
-                    world.add(std::make_shared<Sphere>(center, 0.2, sphere_material));
+                    scene.world.add(std::make_shared<Sphere>(center, 0.2, sphere_material));
                 }
             }
         }
     }
 
     auto material1 = std::make_shared<Dielectric>(1.5);
-    world.add(std::make_shared<Sphere>(Vector3{0, 1, 0}, 1.0, material1));
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, 1, 0}, 1.0, material1));
 
     auto material2 = std::make_shared<Lambertian>(Vector3{0.4, 0.2, 0.1});
-    world.add(std::make_shared<Sphere>(Vector3{-4, 1, 0}, 1.0, material2));
+    scene.world.add(std::make_shared<Sphere>(Vector3{-4, 1, 0}, 1.0, material2));
 
     auto material3 = std::make_shared<Metal>(Vector3{0.7, 0.6, 0.5}, 0.0);
-    world.add(std::make_shared<Sphere>(Vector3(4, 1, 0), 1.0, material3));
+    scene.world.add(std::make_shared<Sphere>(Vector3(4, 1, 0), 1.0, material3));
 
-    world = HittableList{std::make_shared<BVHNode>(world)};
+    scene.world = HittableList{std::make_shared<BVHNode>(scene.world)};
 
-    Camera camera;
-    camera.aspect_ratio = 16.0 / 9.0;
+    scene.camera.aspect_ratio = 16.0 / 9.0;
+    scene.camera.max_depth = 50;
+    scene.camera.vertical_fov = 20;
+    scene.camera.look_from = Vector3{13, 2, 3};
+    scene.camera.look_at = Vector3{0, 0, 0};
+    scene.camera.up = Vector3{0, 1, 0};
 
-    camera.image_width = image_width;
-    camera.samples_per_pixel = samples_per_pixel;
+    scene.camera.defocus_angle = 0.6;
+    scene.camera.focus_dist = 10;
+}
 
-    camera.max_depth = 50;
-    camera.vertical_fov = 20;
-    camera.look_from = Vector3{13, 2, 3};
-    camera.look_at = Vector3{0, 0, 0};
-    camera.up = Vector3{0, 1, 0};
+void setupCheckeredSpheres(Scene &scene) {
+    auto checker = std::make_shared<Checkerboard>(0.32, Vector3{.2, .3, .1}, Vector3{.9, .9, .9});
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, -10, 0}, 10, std::make_shared<Lambertian>(checker)));
+    scene.world.add(std::make_shared<Sphere>(Vector3{0,  10, 0}, 10, std::make_shared<Lambertian>(checker)));
 
-    camera.defocus_angle = 0.6;
-    camera.focus_dist = 10;
-    camera.render(world);
-
-    return 0;
+    scene.camera.aspect_ratio = 16.0 / 9.0;
+    scene.camera.max_depth = 50;
+    scene.camera.vertical_fov = 20;
+    scene.camera.look_from = Vector3{13, 2, 3};
+    scene.camera.look_at = Vector3{0, 0, 0};
+    scene.camera.up = Vector3{0, 1, 0};
+    scene.camera.defocus_angle = 0;
 }
