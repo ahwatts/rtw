@@ -18,6 +18,7 @@ struct Scene {
 
 void setupDefaultSpheres(Scene &scene, bool bouncing);
 void setupCheckeredSpheres(Scene &scene);
+void setupEarth(Scene &scene);
 
 int main(int argc, char **argv) {
     int image_width{400};
@@ -27,11 +28,13 @@ int main(int argc, char **argv) {
     CLI::App app;
     app.add_option("-w,--width", image_width, "Image width")->default_val(400);
     app.add_option("-q,--quality", samples_per_pixel, "Quality (Samples per pixel)")->default_val(100);
-    
+
     auto default_app = app.add_subcommand("default", "Render the default spheres image");
     default_app->add_flag("-b,--bouncing", bouncing, "Make the default spheres scene have bouncing spheres");
 
     app.add_subcommand("checkered", "Render the checkered spheres image");
+
+    app.add_subcommand("earth", "Render the earth image");
 
     CLI11_PARSE(app, argc, argv);
     std::println(stderr, "Scene width: {}\nSamples per pixel: {}", image_width, samples_per_pixel, bouncing);
@@ -43,11 +46,14 @@ int main(int argc, char **argv) {
     if (app.got_subcommand("checkered")) {
         std::println(stderr, "Rendering checkered spheres scene");
         setupCheckeredSpheres(scene);
+    } else if (app.got_subcommand("earth")) {
+        std::println(stderr, "Rendering earth scene");
+        setupEarth(scene);
     } else {
         std::println(stderr, "Rendering default spheres scene\nBouncing: {}", bouncing);
         setupDefaultSpheres(scene, bouncing);
     }
-    
+
     scene.camera.render(scene.world);
 
     return 0;
@@ -122,6 +128,20 @@ void setupCheckeredSpheres(Scene &scene) {
     scene.camera.max_depth = 50;
     scene.camera.vertical_fov = 20;
     scene.camera.look_from = Vector3{13, 2, 3};
+    scene.camera.look_at = Vector3{0, 0, 0};
+    scene.camera.up = Vector3{0, 1, 0};
+    scene.camera.defocus_angle = 0;
+}
+
+void setupEarth(Scene &scene) {
+    auto earth_texture = std::make_shared<ImageTexture>("earthmap.jpg");
+    auto earth_surface = std::make_shared<Lambertian>(earth_texture);
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, 0, 0}, 2, earth_surface));
+
+    scene.camera.aspect_ratio = 16.0 / 9.0;
+    scene.camera.max_depth = 50;
+    scene.camera.vertical_fov = 20;
+    scene.camera.look_from = Vector3{0, 0, 12};
     scene.camera.look_at = Vector3{0, 0, 0};
     scene.camera.up = Vector3{0, 1, 0};
     scene.camera.defocus_angle = 0;

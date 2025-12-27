@@ -2,7 +2,9 @@
 #define _RTW_TEXTURE_H_
 
 #include <memory>
+#include <string>
 
+#include "RtwImage.h"
 #include "Vector3.h"
 
 class Texture {
@@ -33,6 +35,16 @@ private:
     double m_inv_scale;
     std::shared_ptr<Texture> m_even;
     std::shared_ptr<Texture> m_odd;
+};
+
+class ImageTexture : public Texture {
+public:
+    ImageTexture(const std::string &filename);
+
+    Vector3 value(double u, double v, const Vector3 &p) const override;
+
+private:
+    RtwImage m_image;
 };
 
 #endif
