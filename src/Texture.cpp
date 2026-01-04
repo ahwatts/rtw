@@ -56,3 +56,14 @@ Vector3 ImageTexture::value(double u, double v, const Vector3 &p) const {
 
     return Vector3{opt_pixel[0], opt_pixel[1], opt_pixel[2]};
 }
+
+NoiseTexture::NoiseTexture(double scale)
+: m_noise{},
+  m_scale{scale}
+{}
+
+Vector3 NoiseTexture::value(double u, double v, const Vector3 &p) const {
+    // return Vector3{1, 1, 1} * 0.5 * (1 + m_noise.noise(m_scale * p));
+    // return Vector3{1, 1, 1} * m_noise.turbulence(p, 7);
+    return Vector3{0.5, 0.5, 0.5} * (1 + std::sin(m_scale * p.z + 10 * m_noise.turbulence(p, 7)));
+}

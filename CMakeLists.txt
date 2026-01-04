@@ -9,6 +9,7 @@ add_executable(rtw
     src/HittableList.cpp
     src/Interval.cpp
     src/Material.cpp
+    src/Perlin.cpp
     src/Ray.cpp
     src/RtwImage.cpp
     src/Sphere.cpp

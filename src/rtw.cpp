@@ -19,6 +19,7 @@ struct Scene {
 void setupDefaultSpheres(Scene &scene, bool bouncing);
 void setupCheckeredSpheres(Scene &scene);
 void setupEarth(Scene &scene);
+void setupPerlinSpheres(Scene &scene);
 
 int main(int argc, char **argv) {
     int image_width{400};
@@ -33,8 +34,8 @@ int main(int argc, char **argv) {
     default_app->add_flag("-b,--bouncing", bouncing, "Make the default spheres scene have bouncing spheres");
 
     app.add_subcommand("checkered", "Render the checkered spheres image");
-
     app.add_subcommand("earth", "Render the earth image");
+    app.add_subcommand("perlin_spheres", "Render the Perlin spheres image");
 
     CLI11_PARSE(app, argc, argv);
     std::println(stderr, "Scene width: {}\nSamples per pixel: {}", image_width, samples_per_pixel, bouncing);
@@ -49,6 +50,9 @@ int main(int argc, char **argv) {
     } else if (app.got_subcommand("earth")) {
         std::println(stderr, "Rendering earth scene");
         setupEarth(scene);
+    } else if (app.got_subcommand("perlin_spheres")) {
+        std::println(stderr, "Rendering Perlin spheres scene");
+        setupPerlinSpheres(scene);
     } else {
         std::println(stderr, "Rendering default spheres scene\nBouncing: {}", bouncing);
         setupDefaultSpheres(scene, bouncing);
@@ -142,6 +146,20 @@ void setupEarth(Scene &scene) {
     scene.camera.max_depth = 50;
     scene.camera.vertical_fov = 20;
     scene.camera.look_from = Vector3{0, 0, 12};
+    scene.camera.look_at = Vector3{0, 0, 0};
+    scene.camera.up = Vector3{0, 1, 0};
+    scene.camera.defocus_angle = 0;
+}
+
+void setupPerlinSpheres(Scene &scene) {
+    auto perlin_texture = std::make_shared<NoiseTexture>(4);
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, -1000, 0}, 1000, std::make_shared<Lambertian>(perlin_texture)));
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, 2, 0}, 2, std::make_shared<Lambertian>(perlin_texture)));
+
+    scene.camera.aspect_ratio = 16.0 / 9.0;
+    scene.camera.max_depth = 50;
+    scene.camera.vertical_fov = 20;
+    scene.camera.look_from = Vector3{13, 2, 3};
     scene.camera.look_at = Vector3{0, 0, 0};
     scene.camera.up = Vector3{0, 1, 0};
     scene.camera.defocus_angle = 0;

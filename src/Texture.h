@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "Perlin.h"
 #include "RtwImage.h"
 #include "Vector3.h"
 
@@ -45,6 +46,17 @@ public:
 
 private:
     RtwImage m_image;
+};
+
+class NoiseTexture : public Texture {
+public:
+    NoiseTexture(double scale);
+
+    Vector3 value(double u, double v, const Vector3 &p) const override;
+
+private:
+    Perlin m_noise;
+    double m_scale;
 };
 
 #endif
