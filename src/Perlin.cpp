@@ -7,9 +7,9 @@ Perlin::Perlin() {
         f = Vector3::randomUnit();
     }
 
-    perlinGeneriatePerm(m_perm_x);
-    perlinGeneriatePerm(m_perm_y);
-    perlinGeneriatePerm(m_perm_z);
+    generatePermutation(m_perm_x);
+    generatePermutation(m_perm_y);
+    generatePermutation(m_perm_z);
 }
 
 double Perlin::noise(const Vector3 &p) const {
@@ -57,7 +57,7 @@ double Perlin::fade(double t)
     return t*t*(3-2*t);
 }
 
-void Perlin::perlinGeneriatePerm(std::array<int, POINT_COUNT> &p)
+void Perlin::generatePermutation(std::array<int, POINT_COUNT> &p)
 {
     for (int i = 0; i < p.size(); ++i) {
         p[i] = i;

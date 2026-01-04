@@ -16,7 +16,7 @@ private:
     static constexpr int POINT_COUNT = 256;
 
     static double fade(double t);
-    static void perlinGeneriatePerm(std::array<int, POINT_COUNT> &p);
+    static void generatePermutation(std::array<int, POINT_COUNT> &p);
     static void permute(std::array<int, POINT_COUNT> &p);
     static double interpolate(const Vector3 c[2][2][2], double u, double v, double w);
 
