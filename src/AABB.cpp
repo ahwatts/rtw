@@ -7,10 +7,17 @@
 const AABB AABB::empty{Interval::empty, Interval::empty, Interval::empty};
 const AABB AABB::universe{Interval::universe, Interval::universe, Interval::universe};
 
-AABB::AABB() : x{}, y{}, z{} {}
+AABB::AABB()
+: x{}, y{}, z{}
+{
+    padToMinimums();
+}
 
 AABB::AABB(const Interval &x, const Interval &y, const Interval &z)
-    : x{x}, y{y}, z{z} {}
+: x{x}, y{y}, z{z}
+{
+    padToMinimums();
+}
 
 AABB::AABB(const Vector3 &a, const Vector3 &b) : AABB{} {
     x = (a.x <= b.x) ? Interval{a.x, b.x} : Interval{b.x, a.x};
@@ -65,4 +72,11 @@ int AABB::longestAxis() const
     } else {
         return y.size() > z.size() ? 1 : 2;
     }
+}
+
+void AABB::padToMinimums() {
+    double delta = 1e-4;
+    if (x.size() < delta) { x = x.expand(delta); }
+    if (y.size() < delta) { y = y.expand(delta); }
+    if (z.size() < delta) { z = z.expand(delta); }
 }

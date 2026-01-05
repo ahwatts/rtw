@@ -20,6 +20,8 @@ public:
     static const AABB empty, universe;
 
 private:
+    void padToMinimums();
+    
     Interval x, y, z;
 };
 

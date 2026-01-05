@@ -7,6 +7,7 @@
 #include "Camera.h"
 #include "HittableList.h"
 #include "Material.h"
+#include "Quad.h"
 #include "Sphere.h"
 #include "Texture.h"
 #include "Vector3.h"
@@ -20,6 +21,7 @@ void setupDefaultSpheres(Scene &scene, bool bouncing);
 void setupCheckeredSpheres(Scene &scene);
 void setupEarth(Scene &scene);
 void setupPerlinSpheres(Scene &scene);
+void setupQuads(Scene &scene);
 
 int main(int argc, char **argv) {
     int image_width{400};
@@ -36,6 +38,7 @@ int main(int argc, char **argv) {
     app.add_subcommand("checkered", "Render the checkered spheres image");
     app.add_subcommand("earth", "Render the earth image");
     app.add_subcommand("perlin_spheres", "Render the Perlin spheres image");
+    app.add_subcommand("quads", "Render the quads image");
 
     CLI11_PARSE(app, argc, argv);
     std::println(stderr, "Scene width: {}\nSamples per pixel: {}", image_width, samples_per_pixel, bouncing);
@@ -53,6 +56,9 @@ int main(int argc, char **argv) {
     } else if (app.got_subcommand("perlin_spheres")) {
         std::println(stderr, "Rendering Perlin spheres scene");
         setupPerlinSpheres(scene);
+    } else if (app.got_subcommand("quads")) {
+        std::println(stderr, "Rendering quads scene");
+        setupQuads(scene);
     } else {
         std::println(stderr, "Rendering default spheres scene\nBouncing: {}", bouncing);
         setupDefaultSpheres(scene, bouncing);
@@ -160,6 +166,28 @@ void setupPerlinSpheres(Scene &scene) {
     scene.camera.max_depth = 50;
     scene.camera.vertical_fov = 20;
     scene.camera.look_from = Vector3{13, 2, 3};
+    scene.camera.look_at = Vector3{0, 0, 0};
+    scene.camera.up = Vector3{0, 1, 0};
+    scene.camera.defocus_angle = 0;
+}
+
+void setupQuads(Scene &scene) {
+    auto left_red = std::make_shared<Lambertian>(Vector3{1.0, 0.2, 0.2});
+    auto back_green = std::make_shared<Lambertian>(Vector3{0.2, 1.0, 0.2});
+    auto right_blue = std::make_shared<Lambertian>(Vector3{0.2, 0.2, 1.0});
+    auto upper_orange = std::make_shared<Lambertian>(Vector3{1.0, 0.5, 0.0});
+    auto lower_teal = std::make_shared<Lambertian>(Vector3{0.2, 0.8, 0.8});
+
+    scene.world.add(std::make_shared<Quad>(Vector3{-3, -2,  5}, Vector3{ 0,  0, -4}, Vector3{ 0,  4,  0}, left_red));
+    scene.world.add(std::make_shared<Quad>(Vector3{-2, -2,  0}, Vector3{ 4,  0,  0}, Vector3{ 0,  4,  0}, back_green));
+    scene.world.add(std::make_shared<Quad>(Vector3{ 3, -2,  1}, Vector3{ 0,  0,  4}, Vector3{ 0,  4,  0}, right_blue));
+    scene.world.add(std::make_shared<Quad>(Vector3{-2,  3,  1}, Vector3{ 4,  0,  0}, Vector3{ 0,  0,  4}, upper_orange));
+    scene.world.add(std::make_shared<Quad>(Vector3{-2, -3,  5}, Vector3{ 4,  0,  0}, Vector3{ 0,  0, -4}, lower_teal));
+
+    scene.camera.aspect_ratio = 1.0;
+    scene.camera.max_depth = 50;
+    scene.camera.vertical_fov = 80;
+    scene.camera.look_from = Vector3{0, 0, 9};
     scene.camera.look_at = Vector3{0, 0, 0};
     scene.camera.up = Vector3{0, 1, 0};
     scene.camera.defocus_angle = 0;
