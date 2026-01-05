@@ -47,12 +47,13 @@ void Camera::render(const Hittable &world, int num_threads) {
     }
 
     std::vector<std::thread> threads;
-    std::println(stderr, "Using {} threads", num_threads);
     if (num_threads <= 1) {
+        std::println(stderr, "Not using threads");
         for (int j = 0; j < m_image_height; ++j) {
             renderLine(j, state);
         }
     } else {
+        std::println(stderr, "Using {} threads", num_threads);
         for (int t = 0; t < num_threads; ++t) {
             threads.emplace_back(std::thread{
                 &Camera::renderThread,
