@@ -27,10 +27,14 @@ int main(int argc, char **argv) {
     int image_width{400};
     int samples_per_pixel{100};
     bool bouncing{false};
+    bool threads{true};
+    int num_threads{0};
 
     CLI::App app;
     app.add_option("-w,--width", image_width, "Image width")->default_val(400);
     app.add_option("-q,--quality", samples_per_pixel, "Quality (Samples per pixel)")->default_val(100);
+    app.add_flag("--threads,!--no-threads", threads, "Enable / disable threaded rendering");
+    app.add_option("-t,--num-threads", num_threads, "Specify the number of threads for rendering (default is number of processors)");
 
     auto default_app = app.add_subcommand("default", "Render the default spheres image");
     default_app->add_flag("-b,--bouncing", bouncing, "Make the default spheres scene have bouncing spheres");
@@ -41,7 +45,12 @@ int main(int argc, char **argv) {
     app.add_subcommand("quads", "Render the quads image");
 
     CLI11_PARSE(app, argc, argv);
-    std::println(stderr, "Scene width: {}\nSamples per pixel: {}", image_width, samples_per_pixel, bouncing);
+
+    if (!threads) {
+        num_threads = 1;
+    }
+
+    std::println(stderr, "Scene width: {}\nSamples per pixel: {}", image_width, samples_per_pixel);
 
     Scene scene;
     scene.camera.image_width = image_width;
@@ -64,7 +73,7 @@ int main(int argc, char **argv) {
         setupDefaultSpheres(scene, bouncing);
     }
 
-    scene.camera.render(scene.world);
+    scene.camera.render(scene.world, num_threads);
 
     return 0;
 }

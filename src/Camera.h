@@ -19,7 +19,7 @@ class Camera {
 public:
     Camera();
 
-    void render(const Hittable &world);
+    void render(const Hittable &world, int num_threads);
 
     double aspect_ratio;
     int image_width;

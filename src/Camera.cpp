@@ -36,13 +36,16 @@ Camera::Camera()
   m_defocus_disk_v{0, 1, 0}
 {}
 
-void Camera::render(const Hittable &world) {
+void Camera::render(const Hittable &world, int num_threads) {
     initialize();
     std::vector<Vector3>::size_type num_pixels = image_width * m_image_height;
 
     RenderState state{world, std::vector<Vector3>{num_pixels}, m_image_height};
 
-    int num_threads = std::thread::hardware_concurrency();
+    if (num_threads <= 0) {
+        num_threads = std::thread::hardware_concurrency();
+    }
+
     std::vector<std::thread> threads;
     std::println(stderr, "Using {} threads", num_threads);
     if (num_threads <= 1) {
