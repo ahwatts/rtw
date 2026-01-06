@@ -22,6 +22,7 @@ void setupCheckeredSpheres(Scene &scene);
 void setupEarth(Scene &scene);
 void setupPerlinSpheres(Scene &scene);
 void setupQuads(Scene &scene);
+void setupSimpleLight(Scene &scene);
 
 int main(int argc, char **argv) {
     int image_width{400};
@@ -43,6 +44,7 @@ int main(int argc, char **argv) {
     app.add_subcommand("earth", "Render the earth image");
     app.add_subcommand("perlin_spheres", "Render the Perlin spheres image");
     app.add_subcommand("quads", "Render the quads image");
+    app.add_subcommand("simple_light", "Render the simple light scene");
 
     CLI11_PARSE(app, argc, argv);
 
@@ -68,6 +70,9 @@ int main(int argc, char **argv) {
     } else if (app.got_subcommand("quads")) {
         std::println(stderr, "Rendering quads scene");
         setupQuads(scene);
+    } else if (app.got_subcommand("simple_light")) {
+        std::println(stderr, "Rendering simple lights scene");
+        setupSimpleLight(scene);
     } else {
         std::println(stderr, "Rendering default spheres scene\nBouncing: {}", bouncing);
         setupDefaultSpheres(scene, bouncing);
@@ -136,6 +141,8 @@ void setupDefaultSpheres(Scene &scene, bool bouncing) {
 
     scene.camera.defocus_angle = 0.6;
     scene.camera.focus_dist = 10;
+
+    scene.camera.background_color = Vector3(0.70, 0.80, 1.00);
 }
 
 void setupCheckeredSpheres(Scene &scene) {
@@ -150,6 +157,7 @@ void setupCheckeredSpheres(Scene &scene) {
     scene.camera.look_at = Vector3{0, 0, 0};
     scene.camera.up = Vector3{0, 1, 0};
     scene.camera.defocus_angle = 0;
+    scene.camera.background_color = Vector3(0.70, 0.80, 1.00);
 }
 
 void setupEarth(Scene &scene) {
@@ -164,6 +172,7 @@ void setupEarth(Scene &scene) {
     scene.camera.look_at = Vector3{0, 0, 0};
     scene.camera.up = Vector3{0, 1, 0};
     scene.camera.defocus_angle = 0;
+    scene.camera.background_color = Vector3(0.70, 0.80, 1.00);
 }
 
 void setupPerlinSpheres(Scene &scene) {
@@ -178,6 +187,7 @@ void setupPerlinSpheres(Scene &scene) {
     scene.camera.look_at = Vector3{0, 0, 0};
     scene.camera.up = Vector3{0, 1, 0};
     scene.camera.defocus_angle = 0;
+    scene.camera.background_color = Vector3(0.70, 0.80, 1.00);
 }
 
 void setupQuads(Scene &scene) {
@@ -199,5 +209,26 @@ void setupQuads(Scene &scene) {
     scene.camera.look_from = Vector3{0, 0, 9};
     scene.camera.look_at = Vector3{0, 0, 0};
     scene.camera.up = Vector3{0, 1, 0};
+    scene.camera.defocus_angle = 0;
+    scene.camera.background_color = Vector3(0.70, 0.80, 1.00);
+}
+
+void setupSimpleLight(Scene &scene) {
+    auto tex = std::make_shared<NoiseTexture>(4);
+
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, -1000, 0}, 1000, std::make_shared<Lambertian>(tex)));
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, 2, 0}, 2, std::make_shared<Lambertian>(tex)));
+
+    auto light = std::make_shared<DiffuseLight>(Vector3{4,4,4});
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, 7, 0}, 2, light));
+    scene.world.add(std::make_shared<Quad>(Vector3{3, 1, -2}, Vector3{2, 0, 0}, Vector3{0, 2, 0}, light));
+
+    scene.camera.aspect_ratio = 16.0 / 9.0;
+    scene.camera.max_depth = 50;
+    scene.camera.background_color = Vector3{0, 0, 0};
+    scene.camera.vertical_fov = 20;
+    scene.camera.look_from = Vector3{26, 3, 6};
+    scene.camera.look_at = Vector3(0, 2, 0);
+    scene.camera.up = Vector3(0, 1, 0);
     scene.camera.defocus_angle = 0;
 }

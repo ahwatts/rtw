@@ -37,8 +37,7 @@ double Perlin::noise(const Vector3 &p) const {
     return interpolate(c, u, v, w);
 }
 
-double Perlin::turbulence(const Vector3 &p, int depth) const
-{
+double Perlin::turbulence(const Vector3 &p, int depth) const {
     double accum = 0;
     Vector3 temp = p;
     double weight = 1;
@@ -52,13 +51,11 @@ double Perlin::turbulence(const Vector3 &p, int depth) const
     return std::fabs(accum);
 }
 
-double Perlin::fade(double t)
-{
+double Perlin::fade(double t) {
     return t*t*(3-2*t);
 }
 
-void Perlin::generatePermutation(std::array<int, POINT_COUNT> &p)
-{
+void Perlin::generatePermutation(std::array<int, POINT_COUNT> &p) {
     for (int i = 0; i < p.size(); ++i) {
         p[i] = i;
     }
@@ -73,8 +70,7 @@ void Perlin::permute(std::array<int, POINT_COUNT> &p) {
     }
 }
 
-double Perlin::interpolate(const Vector3 c[2][2][2], double u, double v, double w)
-{
+double Perlin::interpolate(const Vector3 c[2][2][2], double u, double v, double w) {
     double uu = fade(u);
     double vv = fade(v);
     double ww = fade(w);

@@ -35,6 +35,8 @@ public:
     double defocus_angle;
     double focus_dist;
 
+    Vector3 background_color;
+
 private:
     void initialize();
     Ray getRay(int i, int j) const;

@@ -10,6 +10,7 @@ class Ray;
 class Material {
 public:
     virtual ~Material() = default;
+    virtual Vector3 emitted(double u, double v, const Vector3 &p) const;
     virtual bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const;
 };
 
@@ -39,6 +40,17 @@ private:
     double m_eta;
 
     static double reflectance(double cosine, double eta);
+};
+
+class DiffuseLight : public Material {
+public:
+    DiffuseLight(std::shared_ptr<Texture> tex);
+    DiffuseLight(const Vector3 &emit);
+
+    Vector3 emitted(double u, double v, const Vector3 &p) const override;
+
+private:
+    std::shared_ptr<Texture> m_tex;
 };
 
 #endif

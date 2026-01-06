@@ -24,6 +24,7 @@ Camera::Camera()
   look_from{0, 0, 0},
   look_at{0, 0, -1},
   up{0, 1, 0},
+  background_color{0, 0, 0},
   m_image_height{100},
   m_pixel_samples_scale{1.0},
   m_pixel_origin{},
@@ -165,15 +166,19 @@ Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
     if (world.hit(r, Interval{0.001, RTW_INFINITY}, rec)) {
         Ray scattered;
         Vector3 attenuation;
+        Vector3 color_from_emission = rec.mat->emitted(rec.u, rec.v, rec.p);
+
         if (rec.mat->scatter(r, rec, attenuation, scattered)) {
-            return attenuation * rayColor(scattered, depth - 1, world);
+            Vector3 color_from_scatter = attenuation * rayColor(scattered, depth - 1, world);
+            return color_from_emission + color_from_scatter;
         } else {
-            return Vector3{0, 0, 0};
+            return color_from_emission;
         }
     } else {
-        Vector3 unit_direction = r.direction().normalized();
-        double a = 0.5 * (unit_direction.y + 1.0);
-        return (1.0 - a)*Vector3{1.0, 1.0, 1.0} + a*Vector3{0.5, 0.7, 1.0};
+        // Vector3 unit_direction = r.direction().normalized();
+        // double a = 0.5 * (unit_direction.y + 1.0);
+        // return (1.0 - a)*Vector3{1.0, 1.0, 1.0} + a*Vector3{0.5, 0.7, 1.0};
+        return background_color;
     }
 }
 

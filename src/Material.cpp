@@ -6,6 +6,10 @@
 #include "Ray.h"
 #include "Texture.h"
 
+Vector3 Material::emitted(double u, double v, const Vector3 &p) const {
+    return Vector3{0, 0, 0};
+}
+
 bool Material::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const {
     return false;
 }
@@ -74,4 +78,16 @@ double Dielectric::reflectance(double cosine, double eta) {
     double r0 = (1.0 - eta) / (1.0 + eta);
     r0 = r0*r0;
     return r0 + (1-r0)*std::pow(1 - cosine, 5);
+}
+
+DiffuseLight::DiffuseLight(std::shared_ptr<Texture> tex)
+: m_tex{tex}
+{}
+
+DiffuseLight::DiffuseLight(const Vector3 &emit)
+: m_tex{std::make_shared<SolidColor>(emit)}
+{}
+
+Vector3 DiffuseLight::emitted(double u, double v, const Vector3 &p) const {
+    return m_tex->value(u, v, p);
 }
