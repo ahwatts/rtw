@@ -69,3 +69,21 @@ bool Quad::isInterior(double a, double b, HitRecord &rec) const {
         return false;
     }
 }
+
+std::shared_ptr<HittableList> make_box(const Vector3 &a, const Vector3 &b, std::shared_ptr<Material> mat) {
+    Vector3 min = Vector3{std::fmin(a.x, b.x), std::fmin(a.y, b.y), std::fmin(a.z, b.z)};
+    Vector3 max = Vector3{std::fmax(a.x, b.x), std::fmax(a.y, b.y), std::fmax(a.z, b.z)};
+
+    Vector3 dx = Vector3{max.x - min.x, 0, 0};
+    Vector3 dy = Vector3{0, max.y - min.y, 0};
+    Vector3 dz = Vector3{0, 0, max.z - min.z};
+
+    auto sides = std::make_shared<HittableList>();
+    sides->add(std::make_shared<Quad>(Vector3{min.x, min.y, min.z}, dx, dy, mat));  // front
+    sides->add(std::make_shared<Quad>(Vector3{max.x, min.y, max.z}, -dz, dy, mat)); // right
+    sides->add(std::make_shared<Quad>(Vector3{max.x, min.y, min.z}, -dx, dy, mat)); // back
+    sides->add(std::make_shared<Quad>(Vector3{min.x, min.y, min.z}, dz, dy, mat));  // left
+    sides->add(std::make_shared<Quad>(Vector3{min.x, max.y, max.z}, dx, -dz, mat)); // top
+    sides->add(std::make_shared<Quad>(Vector3{min.x, min.y, min.z}, dx, dz, mat));  // bottom
+    return sides;
+}

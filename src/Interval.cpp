@@ -44,3 +44,11 @@ Interval Interval::expand(double delta) const {
     double padding = delta / 2;
     return Interval{min - padding, max + padding};
 }
+
+Interval operator+(const Interval &interval, double offset) {
+    return Interval{interval.min + offset, interval.max + offset};
+}
+
+Interval operator+(double offset, const Interval &interval) {
+    return interval + offset;
+}

@@ -3,10 +3,10 @@
 
 #include <memory>
 
+#include "AABB.h"
 #include "Interval.h"
 #include "Vector3.h"
 
-class AABB;
 class Material;
 class Ray;
 
@@ -27,6 +27,18 @@ public:
     virtual ~Hittable() = default;
     virtual bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const = 0;
     virtual const AABB& boundingBox() const = 0;
+};
+
+class Translate : public Hittable {
+public:
+    Translate(std::shared_ptr<Hittable> object, const Vector3 &offset);
+    bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
+    const AABB& boundingBox() const override;
+
+private:
+    std::shared_ptr<Hittable> m_object;
+    Vector3 m_offset;
+    AABB m_bbox;
 };
 
 #endif

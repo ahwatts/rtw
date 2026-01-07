@@ -18,4 +18,7 @@ public:
     static const Interval empty, universe;
 };
 
+Interval operator+(const Interval &interval, double offset);
+Interval operator+(double offset, const Interval &interval);
+
 #endif

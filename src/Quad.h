@@ -3,6 +3,7 @@
 
 #include "AABB.h"
 #include "Hittable.h"
+#include "HittableList.h"
 #include "Interval.h"
 #include "Ray.h"
 #include "Vector3.h"
@@ -28,5 +29,7 @@ private:
     double m_d;
     Vector3 m_w;
 };
+
+std::shared_ptr<HittableList> make_box(const Vector3 &a, const Vector3 &b, std::shared_ptr<Material> mat);
 
 #endif

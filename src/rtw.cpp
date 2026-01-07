@@ -23,6 +23,7 @@ void setupEarth(Scene &scene);
 void setupPerlinSpheres(Scene &scene);
 void setupQuads(Scene &scene);
 void setupSimpleLight(Scene &scene);
+void setupCornellBox(Scene &scene);
 
 int main(int argc, char **argv) {
     int image_width{400};
@@ -45,6 +46,7 @@ int main(int argc, char **argv) {
     app.add_subcommand("perlin_spheres", "Render the Perlin spheres image");
     app.add_subcommand("quads", "Render the quads image");
     app.add_subcommand("simple_light", "Render the simple light scene");
+    app.add_subcommand("cornell_box", "Render the Cornell Box");
 
     CLI11_PARSE(app, argc, argv);
 
@@ -73,6 +75,9 @@ int main(int argc, char **argv) {
     } else if (app.got_subcommand("simple_light")) {
         std::println(stderr, "Rendering simple lights scene");
         setupSimpleLight(scene);
+    } else if (app.got_subcommand("cornell_box")) {
+        std::println(stderr, "Rendering Cornell Box");
+        setupCornellBox(scene);
     } else {
         std::println(stderr, "Rendering default spheres scene\nBouncing: {}", bouncing);
         setupDefaultSpheres(scene, bouncing);
@@ -229,6 +234,32 @@ void setupSimpleLight(Scene &scene) {
     scene.camera.vertical_fov = 20;
     scene.camera.look_from = Vector3{26, 3, 6};
     scene.camera.look_at = Vector3(0, 2, 0);
+    scene.camera.up = Vector3(0, 1, 0);
+    scene.camera.defocus_angle = 0;
+}
+
+void setupCornellBox(Scene &scene) {
+    auto red = std::make_shared<Lambertian>(Vector3{0.65, 0.05, 0.05});
+    auto white = std::make_shared<Lambertian>(Vector3{0.73, 0.73, 0.73});
+    auto green = std::make_shared<Lambertian>(Vector3{0.12, 0.45, 0.15});
+    auto light = std::make_shared<DiffuseLight>(Vector3{15, 15, 15});
+
+    scene.world.add(std::make_shared<Quad>(Vector3{555, 0, 0}, Vector3{0, 555, 0}, Vector3{0, 0, 555}, green));
+    scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 0}, Vector3{0, 555, 0}, Vector3{0, 0, 555}, red));
+    scene.world.add(std::make_shared<Quad>(Vector3{343, 554, 332}, Vector3{-130, 0, 0}, Vector3{0, 0, -105}, light));
+    scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 0}, Vector3{555, 0, 0}, Vector3{0, 0, 555}, white));
+    scene.world.add(std::make_shared<Quad>(Vector3{555, 555, 555}, Vector3{-555, 0, 0}, Vector3{0, 0, -555}, white));
+    scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 555}, Vector3{555, 0, 0}, Vector3{0, 555, 0}, white));
+
+    scene.world.add(make_box(Vector3{130, 0, 65}, Vector3{295, 165, 230}, white));
+    scene.world.add(make_box(Vector3{265, 0, 295}, Vector3{430, 330, 460}, white));
+
+    scene.camera.aspect_ratio = 1.0;
+    scene.camera.max_depth = 50;
+    scene.camera.background_color = Vector3{0, 0, 0};
+    scene.camera.vertical_fov = 40;
+    scene.camera.look_from = Vector3{278, 278, -800};
+    scene.camera.look_at = Vector3(278, 278, 0);
     scene.camera.up = Vector3(0, 1, 0);
     scene.camera.defocus_angle = 0;
 }
