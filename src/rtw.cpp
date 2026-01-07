@@ -251,8 +251,15 @@ void setupCornellBox(Scene &scene) {
     scene.world.add(std::make_shared<Quad>(Vector3{555, 555, 555}, Vector3{-555, 0, 0}, Vector3{0, 0, -555}, white));
     scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 555}, Vector3{555, 0, 0}, Vector3{0, 555, 0}, white));
 
-    scene.world.add(make_box(Vector3{130, 0, 65}, Vector3{295, 165, 230}, white));
-    scene.world.add(make_box(Vector3{265, 0, 295}, Vector3{430, 330, 460}, white));
+    std::shared_ptr<Hittable> box1 = make_box(Vector3{0, 0, 0}, Vector3{165, 330, 165}, white);
+    box1 = std::make_shared<RotateY>(box1, 15);
+    box1 = std::make_shared<Translate>(box1, Vector3{265, 0, 295});
+    scene.world.add(box1);
+
+    std::shared_ptr<Hittable> box2 = make_box(Vector3{0, 0, 0}, Vector3{165, 165, 165}, white);
+    box2 = std::make_shared<RotateY>(box2, -18);
+    box2 = std::make_shared<Translate>(box2, Vector3{130, 0, 65});
+    scene.world.add(box2);
 
     scene.camera.aspect_ratio = 1.0;
     scene.camera.max_depth = 50;

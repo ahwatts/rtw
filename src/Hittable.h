@@ -41,4 +41,17 @@ private:
     AABB m_bbox;
 };
 
+class RotateY : public Hittable {
+public:
+    RotateY(std::shared_ptr<Hittable> object, double angle);
+    bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
+    const AABB& boundingBox() const override;
+
+private:
+    std::shared_ptr<Hittable> m_object;
+    double m_sin_theta;
+    double m_cos_theta;
+    AABB m_bbox;
+};
+
 #endif
