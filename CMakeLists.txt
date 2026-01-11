@@ -5,6 +5,7 @@ add_executable(rtw
     src/BVH.cpp
     src/Camera.cpp
     src/Common.cpp
+    src/ConstantMedium.cpp
     src/Hittable.cpp
     src/HittableList.cpp
     src/Interval.cpp

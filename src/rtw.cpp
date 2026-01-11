@@ -5,6 +5,7 @@
 
 #include "BVH.h"
 #include "Camera.h"
+#include "ConstantMedium.h"
 #include "HittableList.h"
 #include "Material.h"
 #include "Quad.h"
@@ -24,6 +25,7 @@ void setupPerlinSpheres(Scene &scene);
 void setupQuads(Scene &scene);
 void setupSimpleLight(Scene &scene);
 void setupCornellBox(Scene &scene);
+void setupCornellSmoke(Scene &scene);
 
 int main(int argc, char **argv) {
     int image_width{400};
@@ -47,6 +49,7 @@ int main(int argc, char **argv) {
     app.add_subcommand("quads", "Render the quads image");
     app.add_subcommand("simple_light", "Render the simple light scene");
     app.add_subcommand("cornell_box", "Render the Cornell Box");
+    app.add_subcommand("cornell_smoke", "Render the Cornell Box w/ smoke");
 
     CLI11_PARSE(app, argc, argv);
 
@@ -78,6 +81,9 @@ int main(int argc, char **argv) {
     } else if (app.got_subcommand("cornell_box")) {
         std::println(stderr, "Rendering Cornell Box");
         setupCornellBox(scene);
+    } else if (app.got_subcommand("cornell_smoke")) {
+        std::println(stderr, "Rendering Cornell Box with smoke");
+        setupCornellSmoke(scene);
     } else {
         std::println(stderr, "Rendering default spheres scene\nBouncing: {}", bouncing);
         setupDefaultSpheres(scene, bouncing);
@@ -260,6 +266,39 @@ void setupCornellBox(Scene &scene) {
     box2 = std::make_shared<RotateY>(box2, -18);
     box2 = std::make_shared<Translate>(box2, Vector3{130, 0, 65});
     scene.world.add(box2);
+
+    scene.camera.aspect_ratio = 1.0;
+    scene.camera.max_depth = 50;
+    scene.camera.background_color = Vector3{0, 0, 0};
+    scene.camera.vertical_fov = 40;
+    scene.camera.look_from = Vector3{278, 278, -800};
+    scene.camera.look_at = Vector3(278, 278, 0);
+    scene.camera.up = Vector3(0, 1, 0);
+    scene.camera.defocus_angle = 0;
+}
+
+void setupCornellSmoke(Scene &scene) {
+    auto red = std::make_shared<Lambertian>(Vector3{0.65, 0.05, 0.05});
+    auto white = std::make_shared<Lambertian>(Vector3{0.73, 0.73, 0.73});
+    auto green = std::make_shared<Lambertian>(Vector3{0.12, 0.45, 0.15});
+    auto light = std::make_shared<DiffuseLight>(Vector3{7, 7, 7});
+
+    scene.world.add(std::make_shared<Quad>(Vector3{555, 0, 0}, Vector3{0, 555, 0}, Vector3{0, 0, 555}, green));
+    scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 0}, Vector3{0, 555, 0}, Vector3{0, 0, 555}, red));
+    scene.world.add(std::make_shared<Quad>(Vector3{113, 554, 127}, Vector3{330, 0, 0}, Vector3{0, 0, 305}, light));
+    scene.world.add(std::make_shared<Quad>(Vector3{0, 555, 0}, Vector3{555, 0, 0}, Vector3{0, 0, 555}, white));
+    scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 0}, Vector3{555, 0, 0}, Vector3{0, 0, 555}, white));
+    scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 555}, Vector3{555, 0, 0}, Vector3{0, 555, 0}, white));
+
+    std::shared_ptr<Hittable> box1 = make_box(Vector3{0, 0, 0}, Vector3{165, 330, 165}, white);
+    box1 = std::make_shared<RotateY>(box1, 15);
+    box1 = std::make_shared<Translate>(box1, Vector3{265, 0, 295});
+    scene.world.add(std::make_shared<ConstantMedium>(box1, 0.01, Vector3{0, 0, 0}));
+
+    std::shared_ptr<Hittable> box2 = make_box(Vector3{0, 0, 0}, Vector3{165, 165, 165}, white);
+    box2 = std::make_shared<RotateY>(box2, -18);
+    box2 = std::make_shared<Translate>(box2, Vector3{130, 0, 65});
+    scene.world.add(std::make_shared<ConstantMedium>(box2, 0.01, Vector3{1, 1, 1}));
 
     scene.camera.aspect_ratio = 1.0;
     scene.camera.max_depth = 50;

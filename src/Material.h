@@ -53,4 +53,15 @@ private:
     std::shared_ptr<Texture> m_tex;
 };
 
+class Isotropic : public Material {
+public:
+    Isotropic(const Vector3 &albedo);
+    Isotropic(std::shared_ptr<Texture> tex);
+
+    bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const override;
+
+private:
+    std::shared_ptr<Texture> m_tex;
+};
+
 #endif

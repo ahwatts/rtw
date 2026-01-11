@@ -91,3 +91,17 @@ DiffuseLight::DiffuseLight(const Vector3 &emit)
 Vector3 DiffuseLight::emitted(double u, double v, const Vector3 &p) const {
     return m_tex->value(u, v, p);
 }
+
+Isotropic::Isotropic(const Vector3 &albedo)
+: m_tex{std::make_shared<SolidColor>(albedo)}
+{}
+
+Isotropic::Isotropic(std::shared_ptr<Texture> tex)
+: m_tex{tex}
+{}
+
+bool Isotropic::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered) const {
+    scattered = Ray{rec.p, Vector3::randomUnit(), in.time()};
+    attenuation = m_tex->value(rec.u, rec.v, rec.p);
+    return true;
+}

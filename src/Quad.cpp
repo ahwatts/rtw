@@ -79,7 +79,7 @@ std::shared_ptr<HittableList> make_box(const Vector3 &a, const Vector3 &b, std::
     Vector3 dz = Vector3{0, 0, max.z - min.z};
 
     auto sides = std::make_shared<HittableList>();
-    sides->add(std::make_shared<Quad>(Vector3{min.x, min.y, min.z}, dx, dy, mat));  // front
+    sides->add(std::make_shared<Quad>(Vector3{min.x, min.y, max.z}, dx, dy, mat));  // front
     sides->add(std::make_shared<Quad>(Vector3{max.x, min.y, max.z}, -dz, dy, mat)); // right
     sides->add(std::make_shared<Quad>(Vector3{max.x, min.y, min.z}, -dx, dy, mat)); // back
     sides->add(std::make_shared<Quad>(Vector3{min.x, min.y, min.z}, dz, dy, mat));  // left
