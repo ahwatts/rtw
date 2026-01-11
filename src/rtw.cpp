@@ -26,10 +26,12 @@ void setupQuads(Scene &scene);
 void setupSimpleLight(Scene &scene);
 void setupCornellBox(Scene &scene);
 void setupCornellSmoke(Scene &scene);
+void setupBook2(Scene &scene);
 
 int main(int argc, char **argv) {
     int image_width{400};
     int samples_per_pixel{100};
+    int max_depth{50};
     bool bouncing{false};
     bool threads{true};
     int num_threads{0};
@@ -37,6 +39,7 @@ int main(int argc, char **argv) {
     CLI::App app;
     app.add_option("-w,--width", image_width, "Image width")->default_val(400);
     app.add_option("-q,--quality", samples_per_pixel, "Quality (Samples per pixel)")->default_val(100);
+    app.add_option("-d,--max-depth", max_depth, "Maximum ray depth")->default_val(50);
     app.add_flag("--threads,!--no-threads", threads, "Enable / disable threaded rendering");
     app.add_option("-t,--num-threads", num_threads, "Specify the number of threads for rendering (default is number of processors)");
 
@@ -50,6 +53,7 @@ int main(int argc, char **argv) {
     app.add_subcommand("simple_light", "Render the simple light scene");
     app.add_subcommand("cornell_box", "Render the Cornell Box");
     app.add_subcommand("cornell_smoke", "Render the Cornell Box w/ smoke");
+    app.add_subcommand("book2", "Render the Book 2 final scene");
 
     CLI11_PARSE(app, argc, argv);
 
@@ -57,11 +61,12 @@ int main(int argc, char **argv) {
         num_threads = 1;
     }
 
-    std::println(stderr, "Scene width: {}\nSamples per pixel: {}", image_width, samples_per_pixel);
+    std::println(stderr, "Scene width: {}\nSamples per pixel: {}\nMaximum ray depth: {}", image_width, samples_per_pixel, max_depth);
 
     Scene scene;
     scene.camera.image_width = image_width;
     scene.camera.samples_per_pixel = samples_per_pixel;
+    scene.camera.max_depth = max_depth;
 
     if (app.got_subcommand("checkered")) {
         std::println(stderr, "Rendering checkered spheres scene");
@@ -84,6 +89,9 @@ int main(int argc, char **argv) {
     } else if (app.got_subcommand("cornell_smoke")) {
         std::println(stderr, "Rendering Cornell Box with smoke");
         setupCornellSmoke(scene);
+    } else if (app.got_subcommand("book2")) {
+        std::println(stderr, "Rendering the Book 2 final scene");
+        setupBook2(scene);
     } else {
         std::println(stderr, "Rendering default spheres scene\nBouncing: {}", bouncing);
         setupDefaultSpheres(scene, bouncing);
@@ -144,7 +152,6 @@ void setupDefaultSpheres(Scene &scene, bool bouncing) {
     scene.world = HittableList{std::make_shared<BVHNode>(scene.world)};
 
     scene.camera.aspect_ratio = 16.0 / 9.0;
-    scene.camera.max_depth = 50;
     scene.camera.vertical_fov = 20;
     scene.camera.look_from = Vector3{13, 2, 3};
     scene.camera.look_at = Vector3{0, 0, 0};
@@ -162,7 +169,6 @@ void setupCheckeredSpheres(Scene &scene) {
     scene.world.add(std::make_shared<Sphere>(Vector3{0,  10, 0}, 10, std::make_shared<Lambertian>(checker)));
 
     scene.camera.aspect_ratio = 16.0 / 9.0;
-    scene.camera.max_depth = 50;
     scene.camera.vertical_fov = 20;
     scene.camera.look_from = Vector3{13, 2, 3};
     scene.camera.look_at = Vector3{0, 0, 0};
@@ -177,7 +183,6 @@ void setupEarth(Scene &scene) {
     scene.world.add(std::make_shared<Sphere>(Vector3{0, 0, 0}, 2, earth_surface));
 
     scene.camera.aspect_ratio = 16.0 / 9.0;
-    scene.camera.max_depth = 50;
     scene.camera.vertical_fov = 20;
     scene.camera.look_from = Vector3{0, 0, 12};
     scene.camera.look_at = Vector3{0, 0, 0};
@@ -192,7 +197,6 @@ void setupPerlinSpheres(Scene &scene) {
     scene.world.add(std::make_shared<Sphere>(Vector3{0, 2, 0}, 2, std::make_shared<Lambertian>(perlin_texture)));
 
     scene.camera.aspect_ratio = 16.0 / 9.0;
-    scene.camera.max_depth = 50;
     scene.camera.vertical_fov = 20;
     scene.camera.look_from = Vector3{13, 2, 3};
     scene.camera.look_at = Vector3{0, 0, 0};
@@ -215,7 +219,6 @@ void setupQuads(Scene &scene) {
     scene.world.add(std::make_shared<Quad>(Vector3{-2, -3,  5}, Vector3{ 4,  0,  0}, Vector3{ 0,  0, -4}, lower_teal));
 
     scene.camera.aspect_ratio = 1.0;
-    scene.camera.max_depth = 50;
     scene.camera.vertical_fov = 80;
     scene.camera.look_from = Vector3{0, 0, 9};
     scene.camera.look_at = Vector3{0, 0, 0};
@@ -235,7 +238,6 @@ void setupSimpleLight(Scene &scene) {
     scene.world.add(std::make_shared<Quad>(Vector3{3, 1, -2}, Vector3{2, 0, 0}, Vector3{0, 2, 0}, light));
 
     scene.camera.aspect_ratio = 16.0 / 9.0;
-    scene.camera.max_depth = 50;
     scene.camera.background_color = Vector3{0, 0, 0};
     scene.camera.vertical_fov = 20;
     scene.camera.look_from = Vector3{26, 3, 6};
@@ -268,7 +270,6 @@ void setupCornellBox(Scene &scene) {
     scene.world.add(box2);
 
     scene.camera.aspect_ratio = 1.0;
-    scene.camera.max_depth = 50;
     scene.camera.background_color = Vector3{0, 0, 0};
     scene.camera.vertical_fov = 40;
     scene.camera.look_from = Vector3{278, 278, -800};
@@ -301,11 +302,79 @@ void setupCornellSmoke(Scene &scene) {
     scene.world.add(std::make_shared<ConstantMedium>(box2, 0.01, Vector3{1, 1, 1}));
 
     scene.camera.aspect_ratio = 1.0;
-    scene.camera.max_depth = 50;
     scene.camera.background_color = Vector3{0, 0, 0};
     scene.camera.vertical_fov = 40;
     scene.camera.look_from = Vector3{278, 278, -800};
     scene.camera.look_at = Vector3(278, 278, 0);
     scene.camera.up = Vector3(0, 1, 0);
+    scene.camera.defocus_angle = 0;
+}
+
+void setupBook2(Scene &scene) {
+    // The ground: a bunch of boxes with random heights.
+    HittableList boxes1;
+    auto ground = std::make_shared<Lambertian>(Vector3{0.48, 0.83, 0.53});
+    int boxes_per_side = 20;
+    double w = 100.0;
+    for (int i = 0; i < boxes_per_side; ++i) {
+        for (int j = 0; j < boxes_per_side; ++j) {
+            double x0 = -1000 + i*w;
+            double z0 = -1000 + j*w;
+            double y0 = 0;
+            double x1 = x0 + w;
+            double z1 = z0 + w;
+            double y1 = randomDouble(1, 101);
+            boxes1.add(make_box(Vector3{x0, y0, z0}, Vector3{x1, y1, z1}, ground));
+        }
+    }
+    scene.world.add(std::make_shared<BVHNode>(boxes1));
+
+    // A light at the top of the scene.
+    auto light = std::make_shared<DiffuseLight>(Vector3{7, 7, 7});
+    scene.world.add(std::make_shared<Quad>(Vector3{123, 554, 147}, Vector3{300, 0, 0}, Vector3{0, 0, 265}, light));
+
+    // A moving sphere.
+    Vector3 center1{400, 400, 200};
+    Vector3 center2 = center1 + Vector3{30, 0, 0};
+    auto sphere_material = std::make_shared<Lambertian>(Vector3{0.7, 0.3, 0.1});
+    scene.world.add(std::make_shared<Sphere>(center1, center2, 50, sphere_material));
+
+    // A glass sphere.
+    scene.world.add(std::make_shared<Sphere>(Vector3{260, 150, 45}, 50, std::make_shared<Dielectric>(1.5)));
+
+    // A fuzzy metal sphere.
+    scene.world.add(std::make_shared<Sphere>(Vector3{0, 150, 145}, 50, std::make_shared<Metal>(Vector3{0.8, 0.8, 0.9}, 1.0)));
+
+    // A sphere with subsurface reflection.
+    auto boundary = std::make_shared<Sphere>(Vector3{360, 150, 145}, 70, std::make_shared<Dielectric>(1.5));
+    scene.world.add(boundary);
+    scene.world.add(std::make_shared<ConstantMedium>(boundary, 0.2, Vector3{0.2, 0.4, 0.9}));
+
+    // A light mist.
+    boundary = std::make_shared<Sphere>(Vector3{0, 0, 0}, 5000, std::make_shared<Dielectric>(1.5));
+    scene.world.add(std::make_shared<ConstantMedium>(boundary, 0.0001, Vector3{1, 1, 1}));
+
+    // A (textured) globe.
+    auto earth = std::make_shared<Lambertian>(std::make_shared<ImageTexture>("earthmap.jpg"));
+    scene.world.add(std::make_shared<Sphere>(Vector3{400, 200, 400}, 100, earth));
+
+    // A sphere with Perlin noise.
+    auto perlin = std::make_shared<NoiseTexture>(0.2);
+    scene.world.add(std::make_shared<Sphere>(Vector3{220, 280, 300}, 80, std::make_shared<Lambertian>(perlin)));
+
+    HittableList boxes2;
+    auto white = std::make_shared<Lambertian>(Vector3{.73, 0.73, 0.73});
+    int ns = 1000;
+    for (int j = 0; j < ns; ++j) {
+        boxes2.add(std::make_shared<Sphere>(Vector3::random(0, 165), 10, white));
+    }
+    scene.world.add(std::make_shared<Translate>(std::make_shared<RotateY>(std::make_shared<BVHNode>(boxes2), 15), Vector3{-100, 270, 395}));
+
+    scene.camera.aspect_ratio = 1.0;
+    scene.camera.background_color = Vector3{0, 0, 0};
+    scene.camera.vertical_fov = 40;
+    scene.camera.look_from = Vector3{478, 278, -600};
+    scene.camera.look_at = Vector3{278, 278, 0};
+    scene.camera.up = Vector3{0, 1, 0};
     scene.camera.defocus_angle = 0;
 }
