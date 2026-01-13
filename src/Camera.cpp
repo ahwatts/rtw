@@ -34,7 +34,9 @@ Camera::Camera()
   m_v{0, 1, 0},
   m_w{0, 0, 1},
   m_defocus_disk_u{1, 0, 0},
-  m_defocus_disk_v{0, 1, 0}
+  m_defocus_disk_v{0, 1, 0},
+  m_sqrt_spp{1},
+  m_inv_sqrt_spp{1}
 {}
 
 void Camera::render(const Hittable &world, int num_threads) {
@@ -95,11 +97,16 @@ void Camera::renderLine(int j, RenderState &state) const {
     std::fflush(stderr);
     for (int i = 0; i < image_width; ++i) {
         Vector3 pixel_color{0, 0, 0};
-        for (int sample = 0; sample < samples_per_pixel; ++sample) {
-            Ray r = getRay(i, j);
-            Vector3 ray_color = rayColor(r, max_depth, state.world);
-            pixel_color += ray_color;
+
+        // Use 1 ray per stratum within the pixel.
+        for (int s_j = 0; s_j < m_sqrt_spp; ++s_j) {
+            for (int s_i = 0; s_i < m_sqrt_spp; ++s_i) {
+                Ray r = getRay(i, j, s_i, s_j);
+                Vector3 ray_color = rayColor(r, max_depth, state.world);
+                pixel_color += ray_color;
+            }
         }
+
         pixel_color *= m_pixel_samples_scale;
         int pixel_num = (j * image_width) + i;
         state.buffer[pixel_num] = pixel_color;
@@ -110,7 +117,11 @@ void Camera::renderLine(int j, RenderState &state) const {
 void Camera::initialize() {
     m_image_height = static_cast<int>(std::round(image_width / aspect_ratio));
     m_image_height = std::max(1, m_image_height);
+    m_sqrt_spp = static_cast<int>(std::round(std::sqrt(samples_per_pixel)));
+    samples_per_pixel = m_sqrt_spp * m_sqrt_spp;
+    std::println(stderr, "Using actual samples per pixel: {}", samples_per_pixel);
     m_pixel_samples_scale = 1.0 / samples_per_pixel;
+    m_inv_sqrt_spp = 1.0 / m_sqrt_spp;
 
     // double focal_length = (look_at - look_from).length();
     double theta = degreesToRadians(vertical_fov);
@@ -139,14 +150,18 @@ void Camera::initialize() {
     m_defocus_disk_v = m_v * defocus_radius;
 }
 
-Vector3 sampleSquare() {
-    return Vector3{randomDouble() - 0.5, randomDouble() - 0.5, 0};
+Vector3 Camera::sampleSquareStratified(int s_i, int s_j) const {
+    // Dividing the unit square in to samples_per_pixel strata (sub-squares or
+    // maybe tiles), get a random point within the (s_i, s_j)-th stratum.
+    double px = ((s_i + randomDouble()) * m_inv_sqrt_spp) - 0.5;
+    double py = ((s_j + randomDouble()) * m_inv_sqrt_spp) - 0.5;
+    return Vector3{px, py, 0};
 }
 
-Ray Camera::getRay(int i, int j) const {
+Ray Camera::getRay(int i, int j, int s_i, int s_j) const {
     // Construct a camera ray originating from the defocus disk and directed at
-    // a randomly sampled point around the pixel (i, j).
-    Vector3 offset = sampleSquare();
+    // a randomly (but stratified) sampled point around the pixel (i, j).
+    Vector3 offset = sampleSquareStratified(s_i, s_j);
     Vector3 pixel_sample = m_pixel_origin
                         + ((i + offset.x) * m_pixel_delta_u)
                         + ((j + offset.y) * m_pixel_delta_v);
@@ -182,8 +197,7 @@ Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
     }
 }
 
-Vector3 Camera::defocusDiskSample() const
-{
+Vector3 Camera::defocusDiskSample() const {
     Vector3 p = Vector3::randomInUnitDisk();
     return look_from + (p.x * m_defocus_disk_u) + (p.y * m_defocus_disk_v);
 }

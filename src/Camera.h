@@ -39,7 +39,8 @@ public:
 
 private:
     void initialize();
-    Ray getRay(int i, int j) const;
+    Vector3 sampleSquareStratified(int s_i, int s_j) const;
+    Ray getRay(int i, int j, int s_i, int s_j) const;
     Vector3 rayColor(const Ray &r, int depth, const Hittable &world) const;
     Vector3 defocusDiskSample() const;
     void renderThread(int start, int step, RenderState &state) const;
@@ -56,6 +57,9 @@ private:
 
     Vector3 m_u, m_v, m_w;
     Vector3 m_defocus_disk_u, m_defocus_disk_v;
+
+    int m_sqrt_spp;
+    double m_inv_sqrt_spp;
 };
 
 #endif
