@@ -8,6 +8,9 @@
 
 class Hittable;
 class Ray;
+class SDL_Window;
+class SDL_Renderer;
+class SDL_Texture;
 
 struct RenderState {
     const Hittable &world;
@@ -56,6 +59,11 @@ private:
 
     Vector3 m_u, m_v, m_w;
     Vector3 m_defocus_disk_u, m_defocus_disk_v;
+
+    std::vector<int> m_framebuffer;
+    SDL_Window *m_window;
+    SDL_Renderer *m_renderer;
+    SDL_Texture *m_sdl_texture;
 };
 
 #endif

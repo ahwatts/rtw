@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 4.1.0)
 project(rtw)
+find_package(SDL3)
 add_executable(rtw
     src/AABB.cpp
     src/BVH.cpp
@@ -20,3 +21,4 @@ add_executable(rtw
     src/rtw.cpp)
 target_compile_features(rtw PUBLIC cxx_std_23)
 target_include_directories(rtw PRIVATE vendor/CLI11 vendor/stb)
+target_link_libraries(rtw PRIVATE SDL3::SDL3)

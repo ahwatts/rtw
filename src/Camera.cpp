@@ -34,7 +34,11 @@ Camera::Camera()
   m_v{0, 1, 0},
   m_w{0, 0, 1},
   m_defocus_disk_u{1, 0, 0},
-  m_defocus_disk_v{0, 1, 0}
+  m_defocus_disk_v{0, 1, 0},
+  m_framebuffer{},
+  m_window{nullptr},
+  m_renderer{nullptr},
+  m_sdl_texture{nullptr}
 {}
 
 void Camera::render(const Hittable &world, int num_threads) {
@@ -182,8 +186,7 @@ Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
     }
 }
 
-Vector3 Camera::defocusDiskSample() const
-{
+Vector3 Camera::defocusDiskSample() const {
     Vector3 p = Vector3::randomInUnitDisk();
     return look_from + (p.x * m_defocus_disk_u) + (p.y * m_defocus_disk_v);
 }

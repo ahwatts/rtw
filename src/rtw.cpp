@@ -2,6 +2,8 @@
 #include <print>
 
 #include <CLI11.hpp>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
 
 #include "BVH.h"
 #include "Camera.h"
@@ -97,7 +99,14 @@ int main(int argc, char **argv) {
         setupDefaultSpheres(scene, bouncing);
     }
 
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
+        std::println(stderr, "Error initializing SDL");
+        return -1;
+    }
+
     scene.camera.render(scene.world, num_threads);
+
+    SDL_Quit();
 
     return 0;
 }
