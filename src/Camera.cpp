@@ -9,10 +9,9 @@
 #include "Common.h"
 #include "Hittable.h"
 #include "Material.h"
+#include "PDF.h"
 #include "Ray.h"
 #include "Vector3.h"
-
-Vector3 sampleSquare();
 
 Camera::Camera()
 : aspect_ratio{1.0},
@@ -39,11 +38,9 @@ Camera::Camera()
   m_inv_sqrt_spp{1}
 {}
 
-void Camera::render(const Hittable &world, int num_threads) {
+void Camera::render(const Hittable &world, const Hittable &lights, int num_threads) {
     initialize();
-    std::vector<Vector3>::size_type num_pixels = image_width * m_image_height;
-
-    RenderState state{world, std::vector<Vector3>{num_pixels}, m_image_height};
+    RenderState state{world, lights, image_width, m_image_height};
 
     if (num_threads <= 0) {
         num_threads = std::thread::hardware_concurrency();
@@ -71,7 +68,7 @@ void Camera::render(const Hittable &world, int num_threads) {
         t.join();
     }
 
-    std::print(stderr, "\rScanlines remaining: {} ", state.remaining.load());
+    state.printStatus();
     std::fflush(stderr);
 
     std::print("P3\n{} {}\n255\n", image_width, m_image_height);
@@ -83,7 +80,7 @@ void Camera::render(const Hittable &world, int num_threads) {
         std::print("\n");
     }
 
-    std::println(stderr, "\rDone.                    ");
+    std::println(stderr, "\nDone.");
 }
 
 void Camera::renderThread(int start, int step, RenderState &state) const {
@@ -93,8 +90,7 @@ void Camera::renderThread(int start, int step, RenderState &state) const {
 }
 
 void Camera::renderLine(int j, RenderState &state) const {
-    std::print(stderr, "\rScanlines remaining: {} ", state.remaining.load());
-    std::fflush(stderr);
+    state.printStatus();
     for (int i = 0; i < image_width; ++i) {
         Vector3 pixel_color{0, 0, 0};
 
@@ -102,7 +98,7 @@ void Camera::renderLine(int j, RenderState &state) const {
         for (int s_j = 0; s_j < m_sqrt_spp; ++s_j) {
             for (int s_i = 0; s_i < m_sqrt_spp; ++s_i) {
                 Ray r = getRay(i, j, s_i, s_j);
-                Vector3 ray_color = rayColor(r, max_depth, state.world);
+                Vector3 ray_color = rayColor(r, max_depth, state.world, state.lights);
                 pixel_color += ray_color;
             }
         }
@@ -172,8 +168,8 @@ Ray Camera::getRay(int i, int j, int s_i, int s_j) const {
     return Ray{ray_origin, ray_direction, ray_time};
 }
 
-Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
-    // If we've exceeded the recursion depth, there's no more light to be 
+Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world, const Hittable &lights) const {
+    // If we've exceeded the recursion depth, there's no more light to be
     // gathered.
     if (depth <= 0) {
         return Vector3{0, 0, 0};
@@ -195,28 +191,42 @@ Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
         return color_from_emission;
     }
 
-    Vector3 on_light = Vector3{randomDouble(213, 343), 554, randomDouble(227, 332)};
-    Vector3 to_light = on_light - rec.p;
-    double distance_squared = to_light.lengthSquared();
-    to_light = to_light.normalized();
-    if (to_light.dot(rec.normal) < 0) {
-        return color_from_emission;
-    }
+    auto p0 = std::make_shared<HittablePDF>(lights, rec.p);
+    auto p1 = std::make_shared<CosinePDF>(rec.normal);
+    MixturePDF mix_pdf{p0, p1};
+    scattered = Ray{rec.p, mix_pdf.generate(), r.time()};
+    pdf_value = mix_pdf.value(scattered.direction());
 
-    double light_area = (343-213)*(332-227);
-    double light_cosine = std::abs(to_light.y);
-    if (light_cosine < 0.000001) {
-        return color_from_emission;
-    }
-
-    pdf_value = distance_squared / (light_cosine*light_area);
-    scattered = Ray{rec.p, to_light, r.time()};
     double scattering_pdf = rec.mat->scatteringPdf(r, rec, scattered);
-    Vector3 color_from_scatter = (attenuation * scattering_pdf * rayColor(scattered, depth - 1, world)) / pdf_value;
+    Vector3 sample_color = rayColor(scattered, depth - 1, world, lights);
+    Vector3 color_from_scatter = (attenuation * scattering_pdf * sample_color) / pdf_value;
     return color_from_emission + color_from_scatter;
 }
 
 Vector3 Camera::defocusDiskSample() const {
     Vector3 p = Vector3::randomInUnitDisk();
     return look_from + (p.x * m_defocus_disk_u) + (p.y * m_defocus_disk_v);
+}
+
+RenderState::RenderState(const Hittable &w, const Hittable &ell, int image_width, int image_height)
+: world{w},
+  lights{ell},
+  buffer{static_cast<std::vector<Vector3>::size_type>(image_width * image_height)},
+  remaining{image_height},
+  start_time{std::chrono::steady_clock::now()},
+  m_scanlines{image_height}
+{}
+
+void RenderState::printStatus() const {
+    std::chrono::duration<double, std::chrono::seconds::period> dur_s = std::chrono::steady_clock::now() - start_time;
+    int remaining_ = remaining.load();
+    int done = m_scanlines - remaining_;
+    if (done > 0) {
+        double rate = done / dur_s.count();
+        double remaining_time = remaining_ / rate;
+        std::print(stderr,
+            "\rRendered {} scanlines in {:.3f} seconds, at {:.3f} / second. Approximately {:.3f} seconds remaining. Scanlines remaining: {}.  ",
+            done, dur_s.count(), rate, remaining_time, remaining_);
+        std::fflush(stderr);
+    }
 }

@@ -2,6 +2,7 @@
 #define _RTW_CAMERA_H_
 
 #include <atomic>
+#include <chrono>
 #include <vector>
 
 #include "Vector3.h"
@@ -9,17 +10,27 @@
 class Hittable;
 class Ray;
 
-struct RenderState {
+class RenderState {
+public:
+    RenderState(const Hittable &w, const Hittable &lights, int image_width, int image_height);
+
+    void printStatus() const;
+
     const Hittable &world;
+    const Hittable &lights;
     std::vector<Vector3> buffer;
     std::atomic_int remaining;
+    std::chrono::time_point<std::chrono::steady_clock> start_time;
+
+private:
+    int m_scanlines;
 };
 
 class Camera {
 public:
     Camera();
 
-    void render(const Hittable &world, int num_threads);
+    void render(const Hittable &world, const Hittable &lights, int num_threads);
 
     double aspect_ratio;
     int image_width;
@@ -41,7 +52,7 @@ private:
     void initialize();
     Vector3 sampleSquareStratified(int s_i, int s_j) const;
     Ray getRay(int i, int j, int s_i, int s_j) const;
-    Vector3 rayColor(const Ray &r, int depth, const Hittable &world) const;
+    Vector3 rayColor(const Ray &r, int depth, const Hittable &world, const Hittable &lights) const;
     Vector3 defocusDiskSample() const;
     void renderThread(int start, int step, RenderState &state) const;
     void renderLine(int row, RenderState &state) const;

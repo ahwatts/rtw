@@ -1,5 +1,7 @@
 #include "Quad.h"
 
+#include "Common.h"
+
 Quad::Quad(const Vector3 &q, const Vector3 &u, const Vector3 &v, std::shared_ptr<Material> mat)
 : m_origin{q},
   m_u_axis{u},
@@ -8,12 +10,14 @@ Quad::Quad(const Vector3 &q, const Vector3 &u, const Vector3 &v, std::shared_ptr
   m_bbox{},
   m_normal{},
   m_d{0},
-  m_w{}
+  m_w{},
+  m_area{0}
 {
     Vector3 n = m_u_axis.cross(m_v_axis);
     m_normal = n.normalized();
     m_d = m_normal.dot(m_origin);
     m_w = n / (n.dot(n));
+    m_area = n.length();
     setBoundingBox();
 }
 
@@ -51,6 +55,24 @@ bool Quad::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
 
 const AABB &Quad::boundingBox() const {
     return m_bbox;
+}
+
+double Quad::pdfValue(const Vector3 &origin, const Vector3 &direction) const {
+    HitRecord rec;
+
+    // If a ray from the origin in the direction doesn't hit this Quad, return 0.
+    if (!hit(Ray{origin, direction}, Interval{0.001, RTW_INFINITY}, rec)) {
+        return 0.0;
+    }
+
+    double distance_squared = rec.t * rec.t * direction.lengthSquared();
+    double cosine = std::abs(direction.dot(rec.normal) / direction.length());
+    return distance_squared / (cosine * m_area);
+}
+
+Vector3 Quad::random(const Vector3 &origin) const {
+    Vector3 p = m_origin + (randomDouble()*m_u_axis) + (randomDouble()*m_v_axis);
+    return p - origin;
 }
 
 void Quad::setBoundingBox() {

@@ -17,6 +17,9 @@ public:
     bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
     const AABB& boundingBox() const override;
 
+    double pdfValue(const Vector3 &origin, const Vector3 &direction) const override;
+    Vector3 random(const Vector3 &origin) const override;
+
 private:
     virtual void setBoundingBox();
     virtual bool isInterior(double a, double b, HitRecord &rec) const;
@@ -28,6 +31,7 @@ private:
     Vector3 m_normal;
     double m_d;
     Vector3 m_w;
+    double m_area;
 };
 
 std::shared_ptr<HittableList> make_box(const Vector3 &a, const Vector3 &b, std::shared_ptr<Material> mat);

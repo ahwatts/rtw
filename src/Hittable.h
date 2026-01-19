@@ -27,6 +27,8 @@ public:
     virtual ~Hittable() = default;
     virtual bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const = 0;
     virtual const AABB& boundingBox() const = 0;
+    virtual double pdfValue(const Vector3 &origin, const Vector3 &direction) const;
+    virtual Vector3 random(const Vector3 &origin) const;
 };
 
 class Translate : public Hittable {

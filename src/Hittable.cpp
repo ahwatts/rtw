@@ -7,6 +7,14 @@ void HitRecord::set_face_normal(const Ray &r, const Vector3 &outward_normal) {
     normal = front_face ? outward_normal : -outward_normal;
 }
 
+double Hittable::pdfValue(const Vector3 &origin, const Vector3 &direction) const {
+    return 0.0;
+}
+
+Vector3 Hittable::random(const Vector3 &origin) const {
+    return Vector3{1, 0, 0};
+}
+
 Translate::Translate(std::shared_ptr<Hittable> object, const Vector3 &offset)
 : m_object{object},
   m_offset{offset},

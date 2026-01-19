@@ -12,6 +12,7 @@ add_executable(rtw
     src/ONB.cpp
     src/Quad.cpp
     src/Material.cpp
+    src/PDF.cpp
     src/Perlin.cpp
     src/Ray.cpp
     src/RtwImage.cpp
