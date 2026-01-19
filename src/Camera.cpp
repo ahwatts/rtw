@@ -173,28 +173,47 @@ Ray Camera::getRay(int i, int j, int s_i, int s_j) const {
 }
 
 Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world) const {
+    // If we've exceeded the recursion depth, there's no more light to be 
+    // gathered.
     if (depth <= 0) {
         return Vector3{0, 0, 0};
     }
 
+    // If the ray doesn't hit anything, return the background color.
     HitRecord rec;
-    if (world.hit(r, Interval{0.001, RTW_INFINITY}, rec)) {
-        Ray scattered;
-        Vector3 attenuation;
-        Vector3 color_from_emission = rec.mat->emitted(rec.u, rec.v, rec.p);
-
-        if (rec.mat->scatter(r, rec, attenuation, scattered)) {
-            Vector3 color_from_scatter = attenuation * rayColor(scattered, depth - 1, world);
-            return color_from_emission + color_from_scatter;
-        } else {
-            return color_from_emission;
-        }
-    } else {
-        // Vector3 unit_direction = r.direction().normalized();
-        // double a = 0.5 * (unit_direction.y + 1.0);
-        // return (1.0 - a)*Vector3{1.0, 1.0, 1.0} + a*Vector3{0.5, 0.7, 1.0};
+    if (!world.hit(r, Interval{0.001, RTW_INFINITY}, rec)) {
         return background_color;
     }
+
+    Vector3 attenuation;
+    Ray scattered;
+    double pdf_value;
+    Vector3 color_from_emission = rec.mat->emitted(r, rec, rec.u, rec.v, rec.p);
+
+    // If there's no scattered ray, there's no need to recurse.
+    if (!rec.mat->scatter(r, rec, attenuation, scattered, pdf_value)) {
+        return color_from_emission;
+    }
+
+    Vector3 on_light = Vector3{randomDouble(213, 343), 554, randomDouble(227, 332)};
+    Vector3 to_light = on_light - rec.p;
+    double distance_squared = to_light.lengthSquared();
+    to_light = to_light.normalized();
+    if (to_light.dot(rec.normal) < 0) {
+        return color_from_emission;
+    }
+
+    double light_area = (343-213)*(332-227);
+    double light_cosine = std::abs(to_light.y);
+    if (light_cosine < 0.000001) {
+        return color_from_emission;
+    }
+
+    pdf_value = distance_squared / (light_cosine*light_area);
+    scattered = Ray{rec.p, to_light, r.time()};
+    double scattering_pdf = rec.mat->scatteringPdf(r, rec, scattered);
+    Vector3 color_from_scatter = (attenuation * scattering_pdf * rayColor(scattered, depth - 1, world)) / pdf_value;
+    return color_from_emission + color_from_scatter;
 }
 
 Vector3 Camera::defocusDiskSample() const {

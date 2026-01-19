@@ -9,6 +9,7 @@ add_executable(rtw
     src/Hittable.cpp
     src/HittableList.cpp
     src/Interval.cpp
+    src/ONB.cpp
     src/Quad.cpp
     src/Material.cpp
     src/Perlin.cpp

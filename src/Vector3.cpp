@@ -1,6 +1,7 @@
 #include "Vector3.h"
 
 #include <cmath>
+#include <numbers>
 
 #include "Common.h"
 
@@ -122,14 +123,25 @@ Vector3 Vector3::randomOnHemisphere(const Vector3 &normal) {
     }
 }
 
-Vector3 Vector3::randomInUnitDisk()
-{
+Vector3 Vector3::randomInUnitDisk() {
     while (true) {
         Vector3 p = Vector3{randomDouble(-1, 1), randomDouble(-1, 1), 0};
         if (p.lengthSquared() < 1) {
             return p;
         }
     }
+}
+
+Vector3 Vector3::randomCosineDirection() {
+    double r1 = randomDouble();
+    double r2 = randomDouble();
+    double phi = 2.0 * std::numbers::pi * r1;
+    double sqrtr2 = std::sqrt(r2);
+    return Vector3{
+        std::cos(phi) * sqrtr2,
+        std::sin(phi) * sqrtr2,
+        std::sqrt(1.0 - r2),
+    };
 }
 
 Vector3 operator+(const Vector3 &v1, const Vector3 &v2) {
