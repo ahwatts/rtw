@@ -19,6 +19,9 @@ public:
     void add(std::shared_ptr<Hittable> object);
     bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
     const AABB& boundingBox() const override;
+    double pdfValue(const Vector3 &origin, const Vector3 &direction) const override;
+    Vector3 random(const Vector3 &origin) const override;
+    bool empty() const override;
 
     std::vector<std::shared_ptr<Hittable>> objects;
 

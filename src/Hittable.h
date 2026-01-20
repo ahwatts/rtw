@@ -29,6 +29,7 @@ public:
     virtual const AABB& boundingBox() const = 0;
     virtual double pdfValue(const Vector3 &origin, const Vector3 &direction) const;
     virtual Vector3 random(const Vector3 &origin) const;
+    virtual bool empty() const;
 };
 
 class Translate : public Hittable {

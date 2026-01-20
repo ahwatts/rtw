@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "AABB.h"
+#include "ONB.h"
 #include "Vector3.h"
 
 Sphere::Sphere(const Vector3 &center, double radius, std::shared_ptr<Material> mat)
@@ -66,6 +67,25 @@ bool Sphere::hit(const Ray &r, Interval ray_t, HitRecord &rec) const {
 
 const AABB& Sphere::boundingBox() const {
     return m_bbox;
+}
+
+double Sphere::pdfValue(const Vector3 &origin, const Vector3 &direction) const {
+    HitRecord rec;
+    if (!hit(Ray{origin, direction}, Interval{0.0001, RTW_INFINITY}, rec)) {
+        return 0.0;
+    }
+
+    double dist_squared = (m_center.at(0) - origin).lengthSquared();
+    double cos_theta_max = std::sqrt(1 - m_radius*m_radius*dist_squared);
+    double solid_angle = 2 * std::numbers::pi * (1 - cos_theta_max);
+    return 1 / solid_angle;
+}
+
+Vector3 Sphere::random(const Vector3 &origin) const {
+    Vector3 direction = m_center.at(0) - origin;
+    double dist_squared = direction.lengthSquared();
+    ONB uvw{direction};
+    return uvw.transform(Vector3::randomToSphere(m_radius, dist_squared));
 }
 
 std::pair<double, double> Sphere::sphereUV(const Vector3 &p) {

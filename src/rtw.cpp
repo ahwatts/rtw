@@ -15,7 +15,7 @@
 
 struct Scene {
     HittableList world;
-    std::shared_ptr<Hittable> lights;
+    HittableList lights;
     Camera camera;
 };
 
@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
         setupDefaultSpheres(scene, bouncing);
     }
 
-    scene.camera.render(scene.world, *scene.lights, num_threads);
+    scene.camera.render(scene.world, scene.lights, num_threads);
 
     return 0;
 }
@@ -235,8 +235,12 @@ void setupSimpleLight(Scene &scene) {
     scene.world.add(std::make_shared<Sphere>(Vector3{0, 2, 0}, 2, std::make_shared<Lambertian>(tex)));
 
     auto light = std::make_shared<DiffuseLight>(Vector3{4,4,4});
-    scene.world.add(std::make_shared<Sphere>(Vector3{0, 7, 0}, 2, light));
-    scene.world.add(std::make_shared<Quad>(Vector3{3, 1, -2}, Vector3{2, 0, 0}, Vector3{0, 2, 0}, light));
+    auto light1 = std::make_shared<Sphere>(Vector3{0, 7, 0}, 2, light);
+    auto light2 = std::make_shared<Quad>(Vector3{3, 1, -2}, Vector3{2, 0, 0}, Vector3{0, 2, 0}, light);
+    scene.world.add(light1);
+    scene.world.add(light2);
+    scene.lights.add(light1);
+    scene.lights.add(light2);
 
     scene.camera.aspect_ratio = 16.0 / 9.0;
     scene.camera.background_color = Vector3{0, 0, 0};
@@ -262,20 +266,21 @@ void setupCornellBox(Scene &scene) {
     scene.world.add(light_quad);
     scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 555}, Vector3{555, 0, 0}, Vector3{0, 555, 0}, white));       // Back
 
+    // auto aluminum = std::make_shared<Metal>(Vector3{0.8, 0.85, 0.88}, 0.0);
     std::shared_ptr<Hittable> box1 = make_box(Vector3{0, 0, 0}, Vector3{165, 330, 165}, white);
     box1 = std::make_shared<RotateY>(box1, 15);
     box1 = std::make_shared<Translate>(box1, Vector3{265, 0, 295});
     scene.world.add(box1);
 
-    std::shared_ptr<Hittable> box2 = make_box(Vector3{0, 0, 0}, Vector3{165, 165, 165}, white);
-    box2 = std::make_shared<RotateY>(box2, -18);
-    box2 = std::make_shared<Translate>(box2, Vector3{130, 0, 65});
-    scene.world.add(box2);
+    // std::shared_ptr<Hittable> box2 = make_box(Vector3{0, 0, 0}, Vector3{165, 165, 165}, white);
+    // box2 = std::make_shared<RotateY>(box2, -18);
+    // box2 = std::make_shared<Translate>(box2, Vector3{130, 0, 65});
+    // scene.world.add(box2);
 
+    auto glass = std::make_shared<Dielectric>(1.5);
+    scene.world.add(std::make_shared<Sphere>(Vector3{190, 90, 190}, 90, glass));
 
-    // auto empty_material = std::make_shared<Material>();
-    // scene.lights = std::make_shared<Quad>(Vector3{343, 554, 332}, Vector3{-130, 0, 0}, Vector3{0, 0, -105}, empty_material);
-    scene.lights = light_quad;
+    scene.lights.add(light_quad);
 
     scene.camera.aspect_ratio = 1.0;
     scene.camera.background_color = Vector3{0, 0, 0};
@@ -292,9 +297,12 @@ void setupCornellSmoke(Scene &scene) {
     auto green = std::make_shared<Lambertian>(Vector3{0.12, 0.45, 0.15});
     auto light = std::make_shared<DiffuseLight>(Vector3{7, 7, 7});
 
+    auto light_quad = std::make_shared<Quad>(Vector3{113, 554, 127}, Vector3{330, 0, 0}, Vector3{0, 0, 305}, light);
+    scene.lights.add(light_quad);
+
     scene.world.add(std::make_shared<Quad>(Vector3{555, 0, 0}, Vector3{0, 555, 0}, Vector3{0, 0, 555}, green));
     scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 0}, Vector3{0, 555, 0}, Vector3{0, 0, 555}, red));
-    scene.world.add(std::make_shared<Quad>(Vector3{113, 554, 127}, Vector3{330, 0, 0}, Vector3{0, 0, 305}, light));
+    scene.world.add(light_quad);
     scene.world.add(std::make_shared<Quad>(Vector3{0, 555, 0}, Vector3{555, 0, 0}, Vector3{0, 0, 555}, white));
     scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 0}, Vector3{555, 0, 0}, Vector3{0, 0, 555}, white));
     scene.world.add(std::make_shared<Quad>(Vector3{0, 0, 555}, Vector3{555, 0, 0}, Vector3{0, 555, 0}, white));
@@ -339,7 +347,9 @@ void setupBook2(Scene &scene) {
 
     // A light at the top of the scene.
     auto light = std::make_shared<DiffuseLight>(Vector3{7, 7, 7});
-    scene.world.add(std::make_shared<Quad>(Vector3{123, 554, 147}, Vector3{300, 0, 0}, Vector3{0, 0, 265}, light));
+    auto light_quad = std::make_shared<Quad>(Vector3{123, 554, 147}, Vector3{300, 0, 0}, Vector3{0, 0, 265}, light);
+    scene.world.add(light_quad);
+    scene.lights.add(light_quad);
 
     // A moving sphere.
     Vector3 center1{400, 400, 200};

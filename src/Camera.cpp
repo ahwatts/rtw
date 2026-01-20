@@ -8,6 +8,7 @@
 
 #include "Common.h"
 #include "Hittable.h"
+#include "HittableList.h"
 #include "Material.h"
 #include "PDF.h"
 #include "Ray.h"
@@ -181,25 +182,30 @@ Vector3 Camera::rayColor(const Ray &r, int depth, const Hittable &world, const H
         return background_color;
     }
 
-    Vector3 attenuation;
-    Ray scattered;
-    double pdf_value;
+    ScatterRecord srec;
     Vector3 color_from_emission = rec.mat->emitted(r, rec, rec.u, rec.v, rec.p);
 
     // If there's no scattered ray, there's no need to recurse.
-    if (!rec.mat->scatter(r, rec, attenuation, scattered, pdf_value)) {
+    if (!rec.mat->scatter(r, rec, srec)) {
         return color_from_emission;
     }
 
-    auto p0 = std::make_shared<HittablePDF>(lights, rec.p);
-    auto p1 = std::make_shared<CosinePDF>(rec.normal);
-    MixturePDF mix_pdf{p0, p1};
-    scattered = Ray{rec.p, mix_pdf.generate(), r.time()};
-    pdf_value = mix_pdf.value(scattered.direction());
+    if (srec.skip_pdf) {
+        return color_from_emission + (srec.attenuation * rayColor(srec.skip_pdf_ray, depth - 1, world, lights));
+    }
+
+    auto pdf = srec.pdf;
+    if (!lights.empty()) {
+        auto light_ptr = std::make_shared<HittablePDF>(lights, rec.p);
+        pdf = std::make_shared<MixturePDF>(light_ptr, pdf);
+    }
+
+    Ray scattered = Ray{rec.p, pdf->generate(), r.time()};
+    double pdf_value = pdf->value(scattered.direction());
 
     double scattering_pdf = rec.mat->scatteringPdf(r, rec, scattered);
     Vector3 sample_color = rayColor(scattered, depth - 1, world, lights);
-    Vector3 color_from_scatter = (attenuation * scattering_pdf * sample_color) / pdf_value;
+    Vector3 color_from_scatter = (srec.attenuation * scattering_pdf * sample_color) / pdf_value;
     return color_from_emission + color_from_scatter;
 }
 

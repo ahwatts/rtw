@@ -17,7 +17,9 @@ public:
     Sphere(const Vector3 &center1, const Vector3 &center2, double radius, std::shared_ptr<Material> mat);
     bool hit(const Ray &r, Interval ray_t, HitRecord &rec) const override;
     const AABB& boundingBox() const override;
-    
+    double pdfValue(const Vector3 &origin, const Vector3 &direction) const override;
+    Vector3 random(const Vector3 &origin) const override;
+
 private:
     static std::pair<double, double> sphereUV(const Vector3 &p);
 

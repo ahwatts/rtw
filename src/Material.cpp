@@ -5,6 +5,7 @@
 
 #include "Hittable.h"
 #include "ONB.h"
+#include "PDF.h"
 #include "Ray.h"
 #include "Texture.h"
 
@@ -12,7 +13,7 @@ Vector3 Material::emitted(const Ray &in, const HitRecord &rec, double u, double 
     return Vector3{0, 0, 0};
 }
 
-bool Material::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const {
+bool Material::scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const {
     return false;
 }
 
@@ -28,12 +29,10 @@ Lambertian::Lambertian(std::shared_ptr<Texture> tex)
 : m_albedo{tex}
 {}
 
-bool Lambertian::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const {
-    ONB uvw{rec.normal};
-    Vector3 scatter_dir = uvw.transform(Vector3::randomCosineDirection());
-    scattered = Ray{rec.p, scatter_dir.normalized(), in.time()};
-    attenuation = m_albedo->value(rec.u, rec.v, rec.p);
-    pdf = uvw.w().dot(scattered.direction()) / std::numbers::pi;
+bool Lambertian::scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const {
+    srec.attenuation = m_albedo->value(rec.u, rec.v, rec.p);
+    srec.skip_pdf = false;
+    srec.pdf = std::make_shared<CosinePDF>(rec.normal);
     return true;
 }
 
@@ -47,11 +46,13 @@ Metal::Metal(const Vector3 &albedo, double fuzz)
   m_fuzz{fuzz < 1 ? fuzz : 1}
 {}
 
-bool Metal::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const {
+bool Metal::scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const {
     Vector3 reflected = in.direction().reflect(rec.normal);
     reflected = reflected.normalized() + (m_fuzz * Vector3::randomUnit());
-    scattered = Ray{rec.p, reflected, in.time()};
-    attenuation = m_albedo;
+    srec.attenuation = m_albedo;
+    srec.skip_pdf = true;
+    srec.pdf = nullptr;
+    srec.skip_pdf_ray = Ray{rec.p, reflected, in.time()};
     return reflected.dot(rec.normal) > 0;
 }
 
@@ -59,7 +60,7 @@ Dielectric::Dielectric(double eta)
 : m_eta{eta}
 {}
 
-bool Dielectric::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const {
+bool Dielectric::scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const {
     double eta = rec.front_face ? (1.0 / m_eta) : m_eta;
     Vector3 unitIn = in.direction().normalized();
 
@@ -75,8 +76,10 @@ bool Dielectric::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuati
         scatterDir = unitIn.refract(rec.normal, eta);
     }
 
-    attenuation = Vector3{1.0, 1.0, 1.0};
-    scattered = Ray{rec.p, scatterDir, in.time()};
+    srec.attenuation = Vector3{1.0, 1.0, 1.0};
+    srec.skip_pdf = true;
+    srec.pdf = nullptr;
+    srec.skip_pdf_ray = Ray{rec.p, scatterDir, in.time()};
     return true;
 }
 
@@ -111,10 +114,10 @@ Isotropic::Isotropic(std::shared_ptr<Texture> tex)
 : m_tex{tex}
 {}
 
-bool Isotropic::scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const {
-    scattered = Ray{rec.p, Vector3::randomUnit(), in.time()};
-    attenuation = m_tex->value(rec.u, rec.v, rec.p);
-    pdf = 1.0 / (4*std::numbers::pi);
+bool Isotropic::scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const {
+    srec.attenuation = m_tex->value(rec.u, rec.v, rec.p);
+    srec.skip_pdf = false;
+    srec.pdf = std::make_shared<SpherePDF>();
     return true;
 }
 

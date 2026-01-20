@@ -15,6 +15,10 @@ Vector3 Hittable::random(const Vector3 &origin) const {
     return Vector3{1, 0, 0};
 }
 
+bool Hittable::empty() const {
+    return false;
+}
+
 Translate::Translate(std::shared_ptr<Hittable> object, const Vector3 &offset)
 : m_object{object},
   m_offset{offset},

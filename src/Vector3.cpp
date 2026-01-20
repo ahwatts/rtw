@@ -144,6 +144,16 @@ Vector3 Vector3::randomCosineDirection() {
     };
 }
 
+Vector3 Vector3::randomToSphere(double radius, double distance_squared) {
+    double r1 = randomDouble();
+    double r2 = randomDouble();
+    double z = 1 + r2*(std::sqrt(1 - radius*radius/distance_squared) - 1);
+    double phi = 2*std::numbers::pi*r1;
+    double x = std::cos(phi)*std::sqrt(1 - z*z);
+    double y = std::sin(phi)*std::sqrt(1 - z*z);
+    return Vector3{x, y, z};
+}
+
 Vector3 operator+(const Vector3 &v1, const Vector3 &v2) {
     return Vector3{
         v1.x + v2.x,

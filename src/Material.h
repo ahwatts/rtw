@@ -1,17 +1,26 @@
 #ifndef _RTW_MATERIAL_H_
 #define _RTW_MATERIAL_H_
 
+#include "Ray.h"
 #include "Texture.h"
 #include "Vector3.h"
 
 class HitRecord;
-class Ray;
+class PDF;
+
+class ScatterRecord {
+public:
+    Vector3 attenuation;
+    bool skip_pdf;
+    std::shared_ptr<PDF> pdf;
+    Ray skip_pdf_ray;
+};
 
 class Material {
 public:
     virtual ~Material() = default;
     virtual Vector3 emitted(const Ray &in, const HitRecord &rec, double u, double v, const Vector3 &p) const;
-    virtual bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const;
+    virtual bool scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const;
     virtual double scatteringPdf(const Ray &in, const HitRecord &rec, const Ray &scattered) const;
 };
 
@@ -19,7 +28,7 @@ class Lambertian : public Material {
 public:
     Lambertian(const Vector3 &albedo);
     Lambertian(std::shared_ptr<Texture> tex);
-    bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const override;
+    bool scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const override;
     double scatteringPdf(const Ray &in, const HitRecord &rec, const Ray &scattered) const override;
 private:
     std::shared_ptr<Texture> m_albedo;
@@ -28,7 +37,7 @@ private:
 class Metal : public Material {
 public:
     Metal(const Vector3 &albedo, double fuzz);
-    bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const override;
+    bool scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const override;
 private:
     Vector3 m_albedo;
     double m_fuzz;
@@ -37,7 +46,7 @@ private:
 class Dielectric : public Material {
 public:
     Dielectric(double eta);
-    bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const override;
+    bool scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const override;
 private:
     double m_eta;
 
@@ -60,7 +69,7 @@ public:
     Isotropic(const Vector3 &albedo);
     Isotropic(std::shared_ptr<Texture> tex);
 
-    bool scatter(const Ray &in, const HitRecord &rec, Vector3 &attenuation, Ray &scattered, double &pdf) const override;
+    bool scatter(const Ray &in, const HitRecord &rec, ScatterRecord &srec) const override;
     double scatteringPdf(const Ray &in, const HitRecord &rec, const Ray &scattered) const override;
 
 private:

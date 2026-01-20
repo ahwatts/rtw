@@ -35,6 +35,7 @@ public:
     static Vector3 randomOnHemisphere(const Vector3 &normal);
     static Vector3 randomInUnitDisk();
     static Vector3 randomCosineDirection();
+    static Vector3 randomToSphere(double radius, double distance_squared);
 
     union {
         double e[3];
@@ -103,13 +104,21 @@ struct std::formatter<Vector3, CharType>
             }
         } else {
             if (color) {
+                double r = v.r;
+                double g = v.g;
+                double b = v.b;
+
+                if (r != r) r = 0.0;
+                if (g != g) g = 0.0;
+                if (b != b) b = 0.0;
+
                 return std::format_to(
                     ctx.out(),
                     "{1}{0}{2}{0}{3}",
                     sep,
-                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.r))),
-                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.g))),
-                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.b)))
+                    static_cast<int>(256 * intensity.clamp(linearToGamma(r))),
+                    static_cast<int>(256 * intensity.clamp(linearToGamma(g))),
+                    static_cast<int>(256 * intensity.clamp(linearToGamma(b)))
                 );
             } else {
                 return std::format_to(ctx.out(), "{1}{0}{2}{0}{3}", sep, v.x, v.y, v.z);
