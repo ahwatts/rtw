@@ -73,10 +73,17 @@ void Camera::render(const Hittable &world, const Hittable &lights, int num_threa
     std::fflush(stderr);
 
     std::print("P3\n{} {}\n255\n", image_width, m_image_height);
+    static Interval intensity{0.0, 0.999};
 
     for (int j = 0; j < m_image_height; ++j) {
         for (int i = 0; i < image_width; ++i) {
-            std::print("{:c} ", state.buffer[(j * image_width) + i]);
+            Vector3 &pix = state.buffer[(j * image_width) + i];
+            std::print(
+                "{} {} {} ", 
+                static_cast<int>(256 * intensity.clamp(linearToGamma(pix.r))),
+                static_cast<int>(256 * intensity.clamp(linearToGamma(pix.g))),
+                static_cast<int>(256 * intensity.clamp(linearToGamma(pix.b)))
+            );
         }
         std::print("\n");
     }

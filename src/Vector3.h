@@ -58,73 +58,73 @@ Vector3 operator/(const Vector3 &v, double d);
 double dot(const Vector3 &v1, const Vector3 &v2);
 Vector3 cross(const Vector3 &v1, const Vector3 &v2);
 
-template<typename CharType>
-struct std::formatter<Vector3, CharType>
-{
-    bool color = false;
-    bool brackets = false;
-    CharType sep = ' ';
+// template<typename CharType>
+// struct std::formatter<Vector3, CharType>
+// {
+//     bool color = false;
+//     bool brackets = false;
+//     CharType sep = ' ';
 
-    template<typename ParseContext>
-    constexpr auto parse(ParseContext &ctx) {
-        auto c = ctx.begin();
+//     template<typename ParseContext>
+//     constexpr auto parse(ParseContext &ctx) {
+//         auto c = ctx.begin();
 
-        if (*c == CharType{'c'}) {
-            color = true;
-            ++c;
-        }
+//         if (*c == CharType{'c'}) {
+//             color = true;
+//             ++c;
+//         }
 
-        if (*c == CharType('?')) {
-            brackets = true;
-            ++c;
-        }
+//         if (*c == CharType('?')) {
+//             brackets = true;
+//             ++c;
+//         }
 
-        if (c != ctx.end() && *c != CharType{'}'}) {
-            sep = *c;
-            ++c;
-        }
+//         if (c != ctx.end() && *c != CharType{'}'}) {
+//             sep = *c;
+//             ++c;
+//         }
 
-        return c;
-    }
+//         return c;
+//     }
 
-    template<typename FormatContext>
-    auto format(const Vector3 &v, FormatContext &ctx) const {
-        static Interval intensity{0.0, 0.999};
-        if (brackets) {
-            if (color) {
-                return std::format_to(
-                    ctx.out(),
-                    "[{}, {}, {}]",
-                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.r))),
-                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.g))),
-                    static_cast<int>(256 * intensity.clamp(linearToGamma(v.b)))
-                );
-            } else {
-                return std::format_to(ctx.out(), "[{}, {}, {}]", v.x, v.y, v.z);
-            }
-        } else {
-            if (color) {
-                double r = v.r;
-                double g = v.g;
-                double b = v.b;
+//     template<typename FormatContext>
+//     auto format(const Vector3 &v, FormatContext &ctx) const {
+//         static Interval intensity{0.0, 0.999};
+//         if (brackets) {
+//             if (color) {
+//                 return std::format_to(
+//                     ctx.out(),
+//                     "[{}, {}, {}]",
+//                     static_cast<int>(256 * intensity.clamp(linearToGamma(v.r))),
+//                     static_cast<int>(256 * intensity.clamp(linearToGamma(v.g))),
+//                     static_cast<int>(256 * intensity.clamp(linearToGamma(v.b)))
+//                 );
+//             } else {
+//                 return std::format_to(ctx.out(), "[{}, {}, {}]", v.x, v.y, v.z);
+//             }
+//         } else {
+//             if (color) {
+//                 double r = v.r;
+//                 double g = v.g;
+//                 double b = v.b;
 
-                if (r != r) r = 0.0;
-                if (g != g) g = 0.0;
-                if (b != b) b = 0.0;
+//                 if (r != r) r = 0.0;
+//                 if (g != g) g = 0.0;
+//                 if (b != b) b = 0.0;
 
-                return std::format_to(
-                    ctx.out(),
-                    "{1}{0}{2}{0}{3}",
-                    sep,
-                    static_cast<int>(256 * intensity.clamp(linearToGamma(r))),
-                    static_cast<int>(256 * intensity.clamp(linearToGamma(g))),
-                    static_cast<int>(256 * intensity.clamp(linearToGamma(b)))
-                );
-            } else {
-                return std::format_to(ctx.out(), "{1}{0}{2}{0}{3}", sep, v.x, v.y, v.z);
-            }
-        }
-    }
-};
+//                 return std::format_to(
+//                     ctx.out(),
+//                     "{1}{0}{2}{0}{3}",
+//                     sep,
+//                     static_cast<int>(256 * intensity.clamp(linearToGamma(r))),
+//                     static_cast<int>(256 * intensity.clamp(linearToGamma(g))),
+//                     static_cast<int>(256 * intensity.clamp(linearToGamma(b)))
+//                 );
+//             } else {
+//                 return std::format_to(ctx.out(), "{1}{0}{2}{0}{3}", sep, v.x, v.y, v.z);
+//             }
+//         }
+//     }
+// };
 
 #endif
